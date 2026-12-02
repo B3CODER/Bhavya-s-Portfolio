@@ -1,0 +1,16 @@
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer}
+#loader .mark{width:min(210px,46vw)}
+#loader .row{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom, 0px));display:flex;justify-content:space-between;align-items:end;
+  padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}
+#loader .status{font:13px var(--mono);color:var(--muted-paper)}
+#loader .count{font:800 clamp(48px,9vw,110px)/.8 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+#loader .skip{position:absolute;top:calc(20px + env(safe-area-inset-top, 0px));right:max(24px, env(safe-area-inset-right, 0px));font:12px var(--mono);color:var(--muted-paper)}
+
+/* ---------- nav (inverts over any background) ---------- */
+.nav{position:fixed;left:0;right:0;top:0;z-index:50;mix-blend-mode:difference;color:#fff;pointer-events:none;padding-top:calc(18px + env(safe-area-inset-top, 0px))}
+.nav .in{display:flex;justify-content:space-between;align-items:center}
+.nav a,.nav button{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand svg{width:38px;height:38px}
+.brand span{font:700 14px/1.1 var(--display);letter-spacing:-.01em}

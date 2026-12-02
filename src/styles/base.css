@@ -1,0 +1,40 @@
+/* Design tokens + global rules.
+   Palette "warm sand & espresso" (taken from the hero photo): sand papers, espresso ink, burnt-orange accent. */
+:root{
+  --paper:#f1e9dc; --paper-line:rgba(42,26,16,.05); --ink:#2a1a10; --cream:#f3e9da;
+  --sand:#f1e9dc; --sand-2:#e6d8c2; --sand-3:#e2d4bd; --caramel:#ecc79a; --orange:#d0731b; --orange-2:#f19a3e; --brick:#8e3a2c; --forest:#3f6f5e;
+  --teal:#7ebec0; --mustard:#ecb83e; --salmon:#f2ae9c; --red:#d83a2e; --blush:#f8d2c8; --white:#ffffff;
+  --accent:#d0731b;
+  --muted-ink:#8a7563; --muted-paper:#7a6656;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --hand:"Patrick Hand","Comic Sans MS",cursive;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.65,.05,0,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--ink);color:var(--cream);font:16px/1.6 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-family:var(--display);text-wrap:balance;line-height:1.05}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%}
+.in{max-width:1280px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.paper{background-color:var(--paper);color:var(--ink);
+  background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);background-size:28px 28px}
+.grain{position:relative}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* custom cursor (mouse only) */
+.cur{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:200;
+  transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease);display:none}
+.cur.big{width:64px;height:64px;margin:-32px 0 0 -32px}
+@media (pointer:fine){.cur{display:block}}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}

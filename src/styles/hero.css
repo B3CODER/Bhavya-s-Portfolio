@@ -1,0 +1,104 @@
+/* ---------- hero: the live photo (src/js/room.js) ----------
+   .room-stage is the photo at its own size (1920×1080). JS scales and moves it to cover the hero, so every
+   overlay is placed in photo pixels and stays glued to the picture. */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;background:#0e0d0b;color:#f1ebdf;overflow:hidden}
+.room-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;contain:layout paint}
+.room-photo{position:absolute;inset:0;width:1920px;height:1080px;max-width:none;display:block;user-select:none;-webkit-user-drag:none}
+.room-screen{position:absolute;left:0;top:0;width:1140px;height:1000px;transform-origin:0 0;border-radius:10% / 11%;
+  box-shadow:0 0 60px 10px rgba(205,230,255,.18)}
+.room-fx{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.room-steam{filter:blur(2.5px)}
+.room-glow{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:0;border-radius:50%}
+.room-glow.lamp{left:50px;top:120px;width:700px;height:760px;
+  background:radial-gradient(closest-side at 46% 30%,rgba(255,196,120,.32),rgba(255,170,90,.12) 45%,transparent 75%);
+  animation:roomBreath 5.5s ease-in-out infinite}
+.room-glow.tv{left:374px;top:650px;width:720px;height:420px;
+  background:radial-gradient(closest-side,rgba(190,220,255,.22),transparent 80%)}
+@keyframes roomBreath{0%,100%{opacity:.9}50%{opacity:1}}
+.room-dark{position:absolute;inset:0;background:#000;opacity:.72;pointer-events:none}
+
+/* clickable parts of the TV */
+.room-hit{all:unset;position:absolute;cursor:pointer;border-radius:50%;z-index:3}
+.room-hit:focus{outline:none}
+.room-hit:focus-visible{outline:2px solid rgba(255,214,150,.9);outline-offset:3px}
+.room-hit.screen-hit:focus-visible{outline-offset:-6px}
+.room-hit.knob:hover,.room-hit.dial:hover{box-shadow:0 0 0 2px rgba(255,214,150,.55),0 0 24px rgba(255,200,120,.45)}
+.room-hit.screen-hit{border-radius:12%}
+.room-knob{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+
+/* project notebooks on the shelf: their own layers; hover pulls one out toward you */
+.room-book{all:unset;position:absolute;cursor:pointer;z-index:3;transform-origin:50% 100%;transform:rotate(var(--lean));
+  transition:transform .6s cubic-bezier(.2,.9,.25,1),filter .6s}
+.room-book img{display:block;width:100%;height:100%;border-radius:2px 2px 1px 1px}
+.room-book::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:2px;
+  box-shadow:2px 0 3px rgba(0,0,0,.55);transition:box-shadow .6s}
+/* hover: the book comes a little out of the shelf toward you (bigger, lower shadow, lamp light on its spine) */
+.room-book:hover,.room-book:focus-visible{z-index:5;transform:rotate(var(--lean)) translate(-3px,4px) scale(1.07)}
+.room-book:hover::before,.room-book:focus-visible::before{box-shadow:6px 10px 14px rgba(0,0,0,.6),2px 0 3px rgba(0,0,0,.5)}
+.room-book:focus-visible{outline:2px solid rgba(255,214,150,.9);outline-offset:3px}
+.room-book::after{content:'';position:absolute;inset:0;border-radius:2px;pointer-events:none;opacity:0;transition:opacity .6s;
+  background:linear-gradient(100deg,rgba(255,226,180,.22),rgba(255,226,180,0) 60%)}
+.room-book:hover::after,.room-book:focus-visible::after{opacity:1}
+.book-label{position:absolute;left:0;right:0;top:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;mix-blend-mode:multiply;opacity:.85}
+.book-label.on-dark{mix-blend-mode:normal}
+.book-label.on-dark i,.book-label.on-dark b{color:#f3e9da}
+.book-label i{font:700 calc(var(--w) * .3) var(--mono);font-style:normal;color:#2a1d12}
+.book-label b{writing-mode:vertical-rl;font:800 calc(var(--w) * .34)/1 var(--display);letter-spacing:-.02em;color:#2a1d12;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.room-book{transition:none}}
+
+/* flat book stack menu in the right compartment (room.js) */
+.room-flat{all:unset;position:absolute;cursor:pointer;z-index:3;transform:rotate(var(--r));transform-origin:50% 100%;
+  transition:transform .5s cubic-bezier(.2,.9,.25,1),filter .5s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.room-flat img{display:block;width:100%;height:100%;border-radius:1px 3px 3px 1px}
+.room-flat span{position:absolute;inset:0;display:grid;place-items:center;font:400 17px/1 var(--hand);letter-spacing:.03em;pointer-events:none;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.room-flat:hover,.room-flat:focus-visible{z-index:4;transform:rotate(0deg) translate(-6px,1px) scale(1.05);filter:drop-shadow(4px 6px 6px rgba(0,0,0,.65)) brightness(1.08)}
+.room-flat:focus{outline:none}
+.room-flat .oval{position:absolute;left:18%;right:18%;top:-6px;bottom:-6px;width:64%;height:calc(100% + 12px);overflow:visible;pointer-events:none}
+.room-flat .oval path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .45s ease,opacity .15s}
+.room-flat:hover .oval path,.room-flat:focus-visible .oval path{stroke-dashoffset:0;opacity:1}
+.shelf-pop{position:absolute;left:1744px;bottom:796px;width:150px;display:grid;justify-items:center;gap:2px;pointer-events:none;z-index:4;opacity:0}
+.shelf-pop svg{width:124px;height:96px;overflow:visible}
+.shelf-pop svg *{stroke-dasharray:1;stroke-dashoffset:1}
+.shelf-pop em{font:400 17px var(--hand);font-style:normal;color:#f0a050;transform:rotate(-4deg)}
+.shelf-pop.on{opacity:1;animation:popIn .45s cubic-bezier(.3,1.4,.5,1)}
+.shelf-pop.on svg *{animation:drawIn .6s ease forwards}
+.shelf-pop.on .ic{animation:icUp .45s cubic-bezier(.3,1.5,.5,1) both}
+.shelf-pop.on .i1{animation-delay:.12s}.shelf-pop.on .i2{animation-delay:.24s}.shelf-pop.on .i3{animation-delay:.36s}
+.shelf-pop.on .plane{animation:planeIn .9s cubic-bezier(.25,.9,.3,1) .45s both, planeFloat 2.4s ease-in-out 1.35s infinite}
+@keyframes planeIn{from{opacity:0;transform:translate(-40px,30px) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes planeFloat{0%,100%{transform:none}50%{transform:translate(3px,-4px) rotate(-3deg)}}
+@keyframes icUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.room-flat,.room-flat .oval path{transition:none}.shelf-pop.on{animation:none}.shelf-pop.on svg *{animation:none;stroke-dashoffset:0}}
+
+/* AI smart speaker on the books (drawn live in room.js) */
+.room-spk,.room-spk-glow{position:absolute;pointer-events:none;z-index:2}
+.room-spk-glow{mix-blend-mode:screen}
+
+/* overlays */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-foot{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom, 0px));z-index:4;display:flex;justify-content:space-between;pointer-events:none;
+  padding-left:max(28px, env(safe-area-inset-left, 0px), 4vw);padding-right:max(28px, env(safe-area-inset-right, 0px), 4vw);
+  font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#a99f8c;opacity:0}
+.hero-cap{position:absolute;right:max(28px, env(safe-area-inset-right, 0px), 4vw);top:calc(env(safe-area-inset-top, 0px) + 96px);z-index:4;pointer-events:none;
+  display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(14,13,11,.7);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);
+  opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s}
+.hero-cap.on{opacity:1;transform:none}
+.hero-cap b{font:700 22px/1 var(--mono);color:var(--ink);padding:6px 8px;border-radius:8px}
+.hero-cap span{display:grid;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a99f8c}
+.hero-cap strong{font:800 17px/1.15 var(--display);letter-spacing:-.03em;text-transform:none;color:#f1ebdf}
+@media (prefers-reduced-motion:reduce){.room-glow.lamp{animation:none}}
+
+/* full-screen veil for jumping straight to a section from the shelf menu */
+.jump-veil{position:fixed;inset:0;z-index:90;background:var(--sand);opacity:0;pointer-events:none}
+
+/* project book: pencil oval round its title, doodle pops right above it */
+.room-book .oval.v{position:absolute;left:-5px;right:-5px;top:6px;bottom:6px;width:calc(100% + 10px);height:calc(100% - 12px);overflow:visible;pointer-events:none}
+.room-book .oval.v path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .5s ease,opacity .15s}
+.room-book:hover .oval.v path,.room-book:focus-visible .oval.v path{stroke-dashoffset:0;opacity:1}
+.book-pop{left:1130px;top:178px;bottom:auto;width:160px;z-index:6}
+.bp-arrow{position:absolute;left:0;top:30px;height:60px;overflow:visible}
+.book-pop.on .bp-arrow path{stroke-dasharray:1;stroke-dashoffset:1;animation:drawIn .6s ease .25s forwards}
+.book-pop svg{width:150px;height:118px;filter:drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 14px rgba(0,0,0,.8))}
+.book-pop em{text-shadow:0 0 6px #000,0 0 10px #000}

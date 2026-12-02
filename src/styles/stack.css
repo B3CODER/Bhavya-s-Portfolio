@@ -1,0 +1,64 @@
+/* ---------- tech stack: Lando-style pinned scroll ----------
+   Desktop: the section pins. A giant "Tech Stack" shrinks into the corner, then each category
+   cross-fades in its colour; tools slide in as painted pills (src/js/stack/).
+   Phones / reduced motion: the same content as a plain stacked list (.slist). */
+.stack{position:relative;background:#2f1d12;color:#f3e9da}
+.stage{position:relative;height:100vh;min-height:620px;overflow:hidden;display:none;--fg:#f3e9da;--bns:clamp(80px,min(8vw,16vh),150px);background-color:#2f1d12}
+/* same walnut desk surface as the Projects section */
+.stage::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.85;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='800'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0028 0.07' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 2.4 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E") 0 0/100% 100%,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='800'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.11' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.5 0 0 0 0 0.32 0 0 0 1.6 -0.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E") 0 0/100% 100%}
+.stack.is-stage .stage{display:block}
+.stack.is-stage .slist{display:none}
+.stage-in{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,64px);
+  padding-block:calc(env(safe-area-inset-top, 0px) + 96px) 44px;padding-left:max(28px, env(safe-area-inset-left, 0px), 4vw);padding-right:max(28px, env(safe-area-inset-right, 0px), 4vw);
+  color:var(--fg);transition:color 1.9s ease}
+
+/* left rail */
+.rail{position:relative;display:grid;align-content:center;gap:2px;padding-left:22px}
+.rail::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;background:currentColor;opacity:.18}
+.rail .dot{position:absolute;left:0;top:0;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor}
+.rail button{all:unset;cursor:pointer;font:600 12px/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 0;opacity:.42;transition:opacity .3s,transform .4s var(--ease);display:flex;gap:10px}
+.rail button span{opacity:.6}
+.rail button.on{opacity:1;transform:translateX(8px)}
+.rail button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+/* main column */
+.main{display:grid;grid-template-rows:auto 1fr;min-width:0;position:relative}
+.main-body{align-self:center;display:grid;gap:clamp(26px,4vh,44px);padding-right:calc(var(--bns) * 1.75 + 32px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.stack-title{position:relative;display:inline-block;margin:0;font:700 clamp(38px,4.2vw,68px)/1 var(--body);letter-spacing:-.045em;color:inherit;padding-bottom:.18em}
+.stack.is-stage .stack-title{opacity:0}
+.title-wrap{display:grid;gap:12px}
+.title-mask{overflow:hidden;padding-bottom:.06em}
+.ttl{display:block;font:800 clamp(40px,5.6vw,96px)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap}
+.sub{font:600 13px var(--mono);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+
+/* painted tool pills */
+.tools{display:flex;flex-wrap:wrap;gap:14px 16px;max-width:980px}
+.tool{border-radius:999px;will-change:transform;isolation:isolate}
+.tool span{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 15px 8px 12px;font:400 clamp(16px,1.2vw,19px)/1 var(--hand);white-space:nowrap;transform:rotate(var(--rot,0deg));transition:transform .3s var(--ease)}
+.tool span svg.sk{position:absolute;left:-5px;top:-5px;pointer-events:none;overflow:visible;z-index:-1}
+.tool span .lucide{width:17px;height:17px;stroke-width:1.8}
+.tool span:hover{transform:rotate(0deg) translateY(-3px) scale(1.04)}
+
+/* big outlined category number, top right */
+.bignum{position:absolute;right:max(28px,4vw);top:calc(env(safe-area-inset-top, 0px) + 84px);z-index:1;font:800 var(--bns)/1 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--fg);opacity:.1;pointer-events:none;transition:-webkit-text-stroke-color 1.9s ease}
+
+/* giant intro title that shrinks into the heading */
+.intro{position:absolute;inset:0;z-index:3;pointer-events:none;color:var(--fg);transition:color 1.9s ease}
+.intro-title{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);top:34%;font:700 clamp(84px,15.5vw,300px)/1 var(--body);letter-spacing:-.045em;white-space:nowrap;transform-origin:0 0;will-change:transform}
+.intro-hint{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);bottom:calc(48px + env(safe-area-inset-bottom, 0px));font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;opacity:.7}
+.stack:not(.is-stage) .intro{display:none}
+
+/* stacked fallback */
+.slist{padding-block:clamp(70px,10vw,120px)}
+.slist .in{display:grid;gap:22px}
+.slist h2{font:700 clamp(46px,9vw,96px)/.9 var(--body);letter-spacing:-.055em;border-bottom:2px solid var(--ink);padding-bottom:14px}
+.slist-grid{display:grid;gap:14px}
+.scat{border-radius:18px;padding:22px;background:var(--c);color:var(--f,#17181d);display:grid;gap:12px}
+.scat h3{font:800 clamp(26px,6vw,40px)/1 var(--display);letter-spacing:-.04em;text-transform:uppercase}
+.scat p{font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.scat .tl{display:flex;flex-wrap:wrap;gap:8px}
+.scat .tl span{display:inline-flex;gap:8px;align-items:center;border:1.5px solid currentColor;border-radius:999px;padding:8px 13px;font:600 14px var(--body)}
+.scat .tl svg{width:17px;height:17px}

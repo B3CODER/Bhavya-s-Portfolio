@@ -1,0 +1,38 @@
+/* ---------- last section: let's connect (src/js/footer.js) ----------
+   Espresso ground, a sand card with an orange hand-drawn checklist of links and a hand-drawn frame that draws a
+   doodle for the hovered link; sand line doodles around it, a scrolling line and a handwritten sign-off. */
+.ct{position:relative;overflow:hidden;background:var(--sand);color:var(--ink);display:grid;justify-items:center;
+  padding-block:clamp(90px,12vh,140px) calc(36px + env(safe-area-inset-bottom, 0px));
+  padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px));gap:clamp(40px,6vh,70px)}
+.ct-dd{position:absolute;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.9;pointer-events:none}
+.d-press{left:9%;top:11%;width:clamp(90px,8vw,130px);stroke-width:3.4}
+.ct.drawn .drips path{animation:drip 1.8s ease-in infinite}
+.ct.drawn .drips path:nth-child(2){animation-delay:.6s}.ct.drawn .drips path:nth-child(3){animation-delay:1.2s}
+@keyframes drip{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+.d-map{right:7%;top:13%;width:clamp(150px,13vw,210px);stroke-width:3.4;transform:rotate(6deg)}
+.d-tv{left:7%;bottom:9%;width:clamp(160px,14vw,230px);stroke-width:4.2;transform:rotate(-4deg)}
+.d-bird2{right:7%;bottom:18%;width:clamp(80px,9vw,140px)}
+.ct-card{position:relative;z-index:1;width:min(760px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:24px;
+  background:#fbf7ef;color:var(--orange);border-radius:26px;padding:clamp(22px,3vw,32px);box-shadow:0 22px 44px -26px rgba(42,26,16,.45),0 0 0 1px rgba(42,26,16,.06)}
+
+.ct-title{font:400 clamp(30px,3.4vw,40px)/1 var(--serif);letter-spacing:-.01em;color:var(--orange);padding-block:16px;border-block:1.5px solid var(--orange);margin-bottom:6px}
+.ct-rows{list-style:none;margin:0;padding:0}
+.ct-rows li{border-bottom:1.5px dashed color-mix(in srgb,var(--orange) 55%,transparent)}
+.ct-rows a{display:flex;align-items:center;gap:14px;padding:13px 2px;text-decoration:none;color:var(--orange);font:400 21px/1.1 var(--hand);transition:transform .3s}
+.ct-rows a:hover,.ct-rows a.on{transform:translateX(4px)}
+.ct-rows a:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+.ct-box{flex:none;width:22px;height:22px;border:2px solid var(--orange);border-radius:3px;display:grid;place-items:center}
+.ct-box svg{width:20px;height:20px;fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:31;opacity:0;transition:stroke-dashoffset .35s ease,opacity .1s}
+.ct-rows a.on .ct-box svg,.ct-rows a:focus-visible .ct-box svg{stroke-dashoffset:0;opacity:1}
+.ct-btn{align-self:center;display:inline-block;margin-top:26px;padding:10px 26px;border:2px solid var(--orange);border-radius:6px 9px 7px 10px;
+  font:400 20px/1 var(--hand);color:var(--orange);text-decoration:none;transform:rotate(-1deg);transition:background .3s,color .3s}
+.ct-list{display:flex;flex-direction:column}
+.ct-btn:hover,.ct-btn:focus-visible{background:var(--orange);color:var(--sand);outline:none}
+.ct-frame{position:relative;min-height:260px}
+.ct-border{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ct-pic{position:absolute;inset:12%;width:76%;height:76%}
+.ct-sign{display:grid;justify-items:center;gap:6px;font:400 clamp(40px,4vw,56px)/1 var(--hand);color:var(--orange);transform:rotate(-4deg)}
+.ct-sign span{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-paper);transform:rotate(4deg)}
+@media (max-width:720px){.ct-card{grid-template-columns:minmax(0,1fr)}.ct-frame{min-height:200px}.d-press,.d-map{display:none}}
+@media (prefers-reduced-motion:reduce){.ct.drawn .drips path{animation:none}}
+

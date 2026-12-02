@@ -1,0 +1,4 @@
+/* first paint: only a blank loader screen until the app's styles and scripts are in (no unstyled flash) */
+html,body{margin:0;background:#fff}
+#loader{position:fixed;inset:0;z-index:100;background:#fff}
+body:not(.ready)>:not(#loader),body:not(.ready) #loader>*{visibility:hidden}
