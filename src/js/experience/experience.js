@@ -46,18 +46,15 @@ const underline = '<svg viewBox="0 0 240 14" aria-hidden="true"><path pathLength
 
 const titleMarkup = () => `
   <div class="hs-title">
-    <p class="hs-kick ink">Bhavya Shah · 2024 → today · ${N} roles</p>
     <h2 class="hs-h1">${chars('Experience')}</h2>
-    <p class="hs-lede ink">Computer vision at a port, training data for frontier models, and agents in production. Unroll it to read each one.</p>
     <ol class="hs-index ink">${ROLES.map((r, i) => `<li><button type="button" data-go="${i}"><span>${pad(i + 1)}</span>${r.org}<em>${r.role}</em><i>${r.year}</i></button></li>`).join('')}</ol>
-    <p class="hs-hint">scroll to unroll it <b>→</b><small>or drag the paper</small></p>
   </div>`;
 
 const roleMarkup = (r, i) => `
   <article class="hj" data-i="${i}" aria-label="${r.org}, ${r.role}">
     <span class="hj-year" aria-hidden="true">${r.year.slice(0, 4)}</span>
     <header class="hj-head ink">
-      <p class="hj-kick">${pad(i + 1)} / ${pad(N)} · ${r.when} · ${r.len}</p>
+      <p class="hj-kick">${r.when} · ${r.len}</p>
       <h3 class="hj-name"><span class="ln">${chars(r.org)}</span></h3>
     </header>
     <figure class="hj-pic ink"><span class="hj-print"><span class="hj-tilt"><i class="xp-tape"></i><span class="xp-paper" style="clip-path:${torn(i + 1)}"><span class="xs" data-key="${r.key}">${PRINTS[r.key]()}</span><i class="hj-shine"></i></span>${stamp(r, i)}</span></span></figure>
@@ -66,7 +63,6 @@ const roleMarkup = (r, i) => `
       <h4 class="hj-title">${r.title}</h4>
       <div class="hj-out">${r.out.map(([v, cap]) => `<p><b data-n="${v}">${v}</b><span>${cap}</span></p>`).join('')}</div>
       <ul class="hj-pts">${r.points.map((p) => `<li>${bold(p)}</li>`).join('')}</ul>
-      <p class="hj-tags">${r.tags.map((t) => `<span>${t}</span>`).join('')}</p>
       <p class="hj-note">${r.note}${underline}</p>
     </div>
     ${inkSplash(i + 5)}
@@ -476,7 +472,6 @@ export function initExperience() {
       gsap.to(t, { v: +m[2], ease: 'power1.out', scrollTrigger: at(txt, 'left 96%', 'left 66%'), onUpdate: () => { b.textContent = `${m[1]}${Math.round(t.v)}${m[3]}`; } });
     });
     gsap.from(txt.querySelectorAll('.hj-pts li'), { x: 60, opacity: 0, stagger: 0.22, ease: 'power2.out', scrollTrigger: at(txt, 'left 98%', 'left 64%') });
-    gsap.from(txt.querySelectorAll('.hj-tags span'), { scale: 0.5, opacity: 0, rotate: (k) => (k % 2 ? 10 : -10), stagger: 0.1, ease: 'back.out(2.2)', scrollTrigger: at(txt, 'left 90%', 'left 62%') });
     wipe(txt.querySelector('.hj-note'), txt, 'left 86%', 'left 60%', '-30%');
     pen(txt.querySelector('.hj-note path'), txt, 'left 80%', 'left 64%');
 
@@ -514,7 +509,7 @@ export function initExperience() {
       const up = letters.map(() => 40 + rr() * 150), turn = letters.map(() => (rr() - 0.5) * 60);
       gsap.timeline({ scrollTrigger: at(title, () => `left ${title.offsetLeft - 2}px`, () => `right ${stage.clientWidth * 0.1}px`) })
         .to(letters, { yPercent: (k) => -up[k], rotate: (k) => turn[k], opacity: 0, stagger: 0.08, ease: 'power1.in', duration: 1 })
-        .to(title.querySelectorAll('.hs-kick, .hs-lede, .hs-index, .hs-hint'), { x: -120, stagger: 0.1, ease: 'none', duration: 1 }, 0);
+        .to(title.querySelectorAll('.hs-index'), { x: -120, stagger: 0.1, ease: 'none', duration: 1 }, 0);
     };
     const lift = { v: 46 };
     nibLift = lift.v;
@@ -525,8 +520,7 @@ export function initExperience() {
       .fromTo(nib, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.3)
       .to(lift, { v: 0, duration: 0.9, ease: 'bounce.out', onUpdate: () => { nibLift = lift.v; } }, 0.3)
       .to(letters, { yPercent: 0, rotate: 0, opacity: 1, stagger: 0.05, duration: 0.9, ease: 'power3.out' }, 0.55)
-      .from(title.querySelectorAll('.hs-kick, .hs-lede, .hs-index li, .hs-hint'), { y: 26, opacity: 0, stagger: 0.07, duration: 0.7, ease: 'power2.out' }, 0.85)
-      .add(() => scramble(title.querySelector('.hs-kick'), 900), 0.85);
+      .from(title.querySelectorAll('.hs-index li'), { y: 26, opacity: 0, stagger: 0.07, duration: 0.7, ease: 'power2.out' }, 0.85);
     ScrollTrigger.create({ trigger: section, start: 'top 65%', once: true, onEnter: () => intro.play() });
   }
 }

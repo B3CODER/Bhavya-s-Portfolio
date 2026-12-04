@@ -72,11 +72,9 @@
 
 /* ---------- the opening: the title ---------- */
 .hs-title{flex:none;width:clamp(330px,64vw,1120px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,26px)}
-.hs-kick{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--note)}
 .hs-h1{font:700 clamp(68px,min(15vw,25vh),280px)/.84 var(--body);letter-spacing:-.06em;color:var(--ink);white-space:nowrap}
 .hs-h1 .ch,.hj-name .ch,.hs-stat-n .ch{display:inline-block;will-change:transform;transition:color .35s}
 .hs-h1 .ch.hot,.hj-name .ch.hot{color:var(--orange);transition:color .08s}
-.hs-lede{max-width:40ch;font-size:clamp(15px,1.25vw,20px);line-height:1.5;color:var(--soft)}
 .hs-index{list-style:none;margin:0;padding:0;max-width:560px}
 .hs-index li + li{border-top:1px solid var(--line)}
 .hs-index button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:34px auto 1fr auto;align-items:baseline;gap:12px;
@@ -86,10 +84,6 @@
 .hs-index button i{font:500 13px var(--mono);font-style:normal;color:var(--muted-paper);letter-spacing:0}
 .hs-index button:hover{color:var(--note);transform:translateX(8px)}
 .hs-index button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.hs-hint{font:400 clamp(19px,1.6vw,25px)/1.2 var(--hand);color:var(--note)}
-.hs-hint b{display:inline-block;font-weight:400;animation:hs-nudge 1.6s ease-in-out infinite}
-.hs-hint small{display:block;font-size:.72em;color:var(--muted-paper)}
-@keyframes hs-nudge{50%{transform:translateX(10px)}}
 
 /* ---------- a role: its name, a print of the work (stamped), and what I did ---------- */
 .hj{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head txt" "pic txt";
@@ -128,8 +122,6 @@
 .hj-pts li{position:relative;padding-left:1.15em;line-height:1.5}
 .hj-pts li::before{content:'';position:absolute;left:0;top:.62em;width:.42em;height:.42em;border-radius:50%;background:var(--orange)}
 .hj-pts b{font-weight:600}
-.hj-tags{display:flex;flex-wrap:wrap;gap:7px}
-.hj-tags span{padding:4px 10px;border:1.5px solid rgba(42,26,16,.3);border-radius:5px;font:500 .74em var(--mono);color:var(--soft);background:rgba(255,250,241,.5)}
 .hj-note{font:400 1.45em/1.05 var(--hand);color:var(--note);transform:rotate(-2deg);transform-origin:0 50%}
 .hj-note svg{display:block;width:min(240px,100%);height:14px;margin-top:4px;fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round}
 /* ink splashes in the gap after a role */
