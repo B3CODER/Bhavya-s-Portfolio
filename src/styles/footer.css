@@ -32,7 +32,6 @@
 .ct-border{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ct-pic{position:absolute;inset:12%;width:76%;height:76%}
 .ct-sign{display:grid;justify-items:center;gap:6px;font:400 clamp(40px,4vw,56px)/1 var(--hand);color:var(--orange);transform:rotate(-4deg)}
-.ct-sign span{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-paper);transform:rotate(4deg)}
 @media (max-width:720px){.ct-card{grid-template-columns:minmax(0,1fr)}.ct-frame{min-height:200px}.d-press,.d-map{display:none}}
 @media (prefers-reduced-motion:reduce){.ct.drawn .drips path{animation:none}}
 

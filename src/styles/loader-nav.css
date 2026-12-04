@@ -1,5 +1,6 @@
 /* ---------- loader ---------- */
 #loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer}
+#loader[hidden]{display:none}
 #loader .mark{width:min(210px,46vw)}
 #loader .row{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom, 0px));display:flex;justify-content:space-between;align-items:end;
   padding-left:max(24px, env(safe-area-inset-left, 0px));padding-right:max(24px, env(safe-area-inset-right, 0px))}
@@ -9,8 +10,27 @@
 
 /* ---------- nav (inverts over any background) ---------- */
 .nav{position:fixed;left:0;right:0;top:0;z-index:50;mix-blend-mode:difference;color:#fff;pointer-events:none;padding-top:calc(18px + env(safe-area-inset-top, 0px))}
-.nav .in{display:flex;justify-content:space-between;align-items:center}
+/* full width, so the logo sits near the left edge on wide screens instead of inside the centred column */
+.nav .in{display:flex;justify-content:space-between;align-items:center;max-width:none;
+  padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
 .nav a,.nav button{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand svg{width:38px;height:38px}
 .brand span{font:700 14px/1.1 var(--display);letter-spacing:-.01em}
+
+/* section links, top right */
+.nav-links{display:flex;gap:clamp(14px,2.4vw,34px);counter-reset:nl;transition:opacity .45s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.nav-links.away{opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+.nav-links a{position:relative;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:inherit;padding:8px 0;opacity:.62;transition:opacity .25s}
+.nav-links a::before{counter-increment:nl;content:"0" counter(nl) " ";opacity:.55;font-size:10px}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.nav-links a:hover,.nav-links a.on{opacity:1}
+.nav-links a:hover::after,.nav-links a.on::after{transform:scaleX(1);transform-origin:left}
+.nav-links a:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+@media (max-width:700px){
+  .nav .in{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+  .nav-links{gap:12px}
+  .nav-links a{font-size:10px;letter-spacing:.04em}
+  .nav-links a::before{display:none}
+}
+@media (max-width:380px){ .nav-links{gap:9px} .nav-links a{font-size:9.5px} }

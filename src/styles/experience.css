@@ -1,94 +1,303 @@
-/* ---------- experience: vertical career reel ----------
-   Desktop: pinned stage. Left: a vertical month reel that rolls under a fixed marker, with a rolling
-   month readout (month, year, company), clickable role bands, glowing marker; no snapping. Right: an editorial spread.
-   Phones / reduced motion: vertical list (.xp-list). */
-.xp{position:relative;background:#e6d8c2;color:var(--ink)}
-.xp-stage{display:none;height:100vh;min-height:640px;position:relative}
-.xp.is-stage .xp-stage{display:block}
-.xp.is-stage .xp-list{display:none}
-.xp-in{height:100%;max-width:1360px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(18px,3vh,32px);
-  padding-block:calc(env(safe-area-inset-top, 0px) + 92px) clamp(28px,5vh,52px);
-  padding-left:max(28px, env(safe-area-inset-left, 0px), 4vw);padding-right:max(28px, env(safe-area-inset-right, 0px), 4vw)}
+/* ---------- Experience: a handscroll (src/js/experience/experience.js) ----------
+   The section pins and scrolling down unrolls one long strip of paper from right to left: the title, each role
+   (a taped, stamped print of the work beside what I did), the 5s → 3s number in brush, the kit, and the end.
+   A rule border above and below slides with the paper; an ink line, drawn by a brass nib, runs along the strip. */
+.hs{--band:clamp(34px,5.2vh,50px);--rod:clamp(24px,2.5vw,38px);--pad:clamp(14px,3vh,34px);--thread:clamp(26px,4.4vh,44px);--gap:clamp(90px,9vw,190px);
+  --soft:#5a4634;--note:#a24f0e;--line:rgba(42,26,16,.14);position:relative;color:var(--ink);background:#efe4d1}
+.hs-stage{position:relative;height:100vh;height:100svh;min-height:460px;overflow:hidden;background:#efe4d1}
+.hs-stage.is-drag{cursor:grabbing;user-select:none}
+.hs-stage.can-drag{cursor:grab}
+/* light from a window at the top left; it stays put while the paper moves under it */
+.hs-stage::before{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(110% 85% at 14% -4%,rgba(255,248,228,.6),rgba(255,248,228,0) 62%),
+    radial-gradient(80% 70% at 94% 108%,rgba(42,26,16,.2),rgba(42,26,16,0) 70%)}
+/* the edges of the paper darken a little, as paper does near a window */
+.hs-stage::after{content:'';position:absolute;inset:0;z-index:8;pointer-events:none;
+  background:linear-gradient(90deg,rgba(42,26,16,.10),transparent 7%,transparent 93%,rgba(42,26,16,.10))}
 
-/* header */
-.xp-head{display:flex;justify-content:space-between;align-items:end;gap:24px}
-.xp-head h2{font:700 clamp(38px,4.2vw,68px)/1 var(--body);letter-spacing:-.045em}
-.xp-head p{margin-top:8px;color:var(--muted-paper);font-size:15px;max-width:48ch}
-/* giant intro title that shrinks into the heading (same as the tech stack) */
-.xp-intro{position:absolute;inset:0;z-index:4;pointer-events:none;color:var(--ink)}
-.xp-intro-title{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);top:34%;font:700 clamp(84px,15.5vw,300px)/1 var(--body);letter-spacing:-.045em;white-space:nowrap;transform-origin:0 0;will-change:transform}
-.xp-intro-hint{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);bottom:calc(48px + env(safe-area-inset-bottom, 0px));font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;opacity:.7}
-.xp.is-stage .xp-small{opacity:0}
-.xp:not(.is-stage) .xp-intro{display:none}
-.xp-head .count{font:800 clamp(28px,3vw,44px)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.xp-head .count small{font-size:.45em;opacity:.5;margin-left:4px}
+/* ---------- the strip ---------- */
+.hs-track{position:absolute;z-index:6;left:0;top:0;height:100%;width:max-content;display:flex;align-items:stretch;gap:var(--gap);
+  padding:calc(var(--band) + var(--pad)) 0 calc(var(--band) + var(--pad) + var(--thread));will-change:transform}
+/* the paper itself, with its grain, between the two borders */
+.hs-paper{position:absolute;z-index:0;left:0;right:0;top:var(--band);bottom:var(--band);pointer-events:none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .10 0 0 0 0 .06 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .13 0 0 0 0 .07 0 0 0 .3 -.165'/%3E%3C/filter%3E%3Crect width='640' height='320' filter='url(%23f)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg,transparent 0 340px,rgba(42,26,16,.018) 340px 343px,transparent 343px 720px),
+    #f2e9d8}
+.hs-thread{position:absolute;z-index:1;left:0;top:0;pointer-events:none;overflow:visible}
+.hs-thread > path{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+/* the brass nib that writes it */
+.hs-thread .nib{filter:drop-shadow(1px 3px 2px rgba(42,26,16,.35))}
+.hs-thread .nib .body{fill:#c49548;stroke:#6e4a1c;stroke-width:1;stroke-linejoin:round}
+.hs-thread .nib .slit{fill:none;stroke:#3a2410;stroke-width:1.1;stroke-linecap:round}
+.hs-thread .nib .hole{fill:#3a2410}
+.hs-thread .nib .wet{fill:var(--orange)}
+.hs-track > *:not(.hs-paper):not(.hs-thread){position:relative;z-index:2}
+/* the strip covers the borders, so only what is on it takes the mouse; the borders' controls stay clickable */
+.hs-track{pointer-events:none}
+.hs-track > .hs-title,.hs-track > .hj,.hs-track > .hs-stat,.hs-track > .hs-kit{pointer-events:auto}
 
-.xp-body{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,64px);min-height:0}
+/* the strip's two ends: plain spacers of margin (there are no rollers) */
+.hs-rod{flex:none;width:var(--rod);visibility:hidden}
+.hs-rod.end{width:max(var(--rod),6vw);margin-left:calc(16px - var(--gap))} /* no part-sized gap before the end */
 
-/* ---- left: the reel ---- */
-.xp-rail{position:relative;min-height:0;--acc:#2a1a10}
-.xp-readout{position:absolute;left:0;top:50%;width:118px;transform:translateY(-50%);z-index:3;display:grid;gap:4px;pointer-events:none}
-.xp-readout b,.xp-readout>span{display:block;overflow:hidden;white-space:nowrap}
-.xp-readout b{font:800 clamp(28px,2.4vw,37px)/1 var(--display);letter-spacing:-.04em;padding-bottom:.04em}
-.xp-readout>span{font:600 14px/1.2 var(--mono);letter-spacing:.2em;color:var(--muted-paper)}
-.xp-readout .ch{display:inline-block;will-change:transform}
-/* (A) active role under the month */
-.xp-readout em{display:block;margin-top:8px;font:700 15px/1 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);transition:color .6s}
-.xp-win{position:absolute;left:124px;right:0;top:0;bottom:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  -webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
-.xp-win.drag{cursor:grabbing}
-.xp-reel{position:absolute;left:0;right:0;top:0;will-change:transform}
-.xp-reel::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:3px;border-radius:2px;background:rgba(23,24,29,.1)}
-.xp-fillv{position:absolute;left:8px;top:0;width:3px;border-radius:2px;background:var(--acc);transition:background .6s}
-.xp-row{position:absolute;left:0;width:100%;height:0;--k:0}
-.xp-row i{position:absolute;left:18px;top:-1px;width:12px;height:2px;border-radius:1px;background:var(--ink);opacity:calc(.22 + .78 * var(--k));transform-origin:0 50%;transform:scaleX(calc(1 + 1.4 * var(--k)))}
-.xp-row.major i{width:20px}
-/* months between roles are skipped: a small break mark sits halfway to the previous row */
-.xp-row.break::before{content:'';position:absolute;left:16px;top:-17px;width:16px;height:6px;transform:translateY(-50%) skewY(-20deg);border-block:1.5px solid var(--ink);opacity:.35}
-.xp-row.year i{width:30px;height:3px}
-.xp-row.past i{opacity:calc(.5 + .5 * var(--k))}
-.xp-row span{position:absolute;left:58px;top:0;transform:translateY(-50%) scale(calc(1 + .6 * var(--k)));transform-origin:0 50%;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);opacity:calc(.25 + .75 * var(--k));white-space:nowrap}
-.xp-row.year span{font-weight:800;opacity:calc(.55 + .45 * var(--k))}
-/* (C) bands with start/end caps, (D) clickable */
-.xp-vband{all:unset;box-sizing:border-box;position:absolute;right:calc(var(--lane) * 34px + 8px);width:22px;border-radius:999px;background:var(--c);border:1.5px solid rgba(23,24,29,.22);opacity:.55;cursor:pointer;
-  transition:opacity .4s,border-color .4s,box-shadow .3s;display:flex;justify-content:center}
-.xp-vband .lbl{writing-mode:vertical-rl;font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding-top:10px;color:var(--ink);overflow:hidden}
-.xp-vband.on{opacity:1;border-color:var(--ink)}
-.xp-vband:hover{opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 22%,transparent)}
-.xp-vband:focus-visible{outline:2px solid var(--a);outline-offset:3px}
-/* (E) marker glows in the active role's colour */
-.xp-marker{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--acc);z-index:2;pointer-events:none;box-shadow:0 0 12px 1px color-mix(in srgb,var(--acc) 55%,transparent);transition:background .6s,box-shadow .6s}
-.xp-marker::before{content:"";position:absolute;left:2px;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,#e6d8c2),0 0 18px 2px color-mix(in srgb,var(--acc) 50%,transparent);transition:background .6s,box-shadow .6s}
-.xp-tip{position:absolute;z-index:6;transform:translateY(-50%);background:var(--ink);color:#fff;font:600 11px var(--mono);letter-spacing:.04em;padding:7px 11px;border-radius:8px;white-space:nowrap;pointer-events:none}
+/* ---------- the borders above and below: a ruler that slides with the paper ---------- */
+.hs-band{position:absolute;z-index:3;left:0;right:0;height:var(--band);display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:0 max(24px,4.4vw);background-color:#e4d5bb;font:500 13px/1 var(--body);color:var(--soft)}
+.hs-top{top:0;box-shadow:0 1px 0 rgba(42,26,16,.2),0 8px 14px -10px rgba(42,26,16,.35);
+  background-image:linear-gradient(90deg,rgba(42,26,16,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(42,26,16,.16) 1px,transparent 1px);
+  background-size:60px 12px,12px 6px;background-repeat:repeat-x;background-position:0 100%,0 100%}
+.hs-bot{bottom:0;box-shadow:0 -1px 0 rgba(42,26,16,.2),0 -8px 14px -10px rgba(42,26,16,.35);
+  background-image:linear-gradient(90deg,rgba(42,26,16,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(42,26,16,.16) 1px,transparent 1px);
+  background-size:60px 12px,12px 6px;background-repeat:repeat-x;background-position:0 0,0 0}
+/* the band's own name label stays hidden: the site's fixed logo and section links sit on the top ruler.
+   The role tabs live in the bottom ruler, centred between the count and "Next". */
+.hs-who{display:none}
+.hs-top{justify-content:flex-end}
+.hs-who i{font-style:normal;color:var(--orange)}
+.hs-nav{display:flex;gap:clamp(12px,2.4vw,34px);position:absolute;left:50%;transform:translateX(-50%)}
+.hs-nav button{all:unset;cursor:pointer;position:relative;font:600 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-paper);padding:6px 0;transition:color .3s}
+.hs-nav button::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--ease)}
+.hs-nav button:hover{color:var(--ink)}
+.hs-nav button.on{color:var(--ink)}
+.hs-nav button.on::after{transform:scaleX(1)}
+.hs-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hs-prog{position:absolute;left:0;right:0;top:0;height:2px;background:var(--orange);transform-origin:0 50%;transform:scaleX(0)}
+.hs-count{font:600 12px var(--mono);letter-spacing:.08em;color:var(--note)}
+.hs-next{display:inline-flex;gap:6px;align-items:baseline;font:500 13px var(--body);color:var(--note);text-decoration:none;white-space:nowrap}
+.hs-next b{font-weight:700}
+.hs-next span{transition:transform .3s}
+.hs-next:hover span{transform:translateX(5px)}
 
-/* ---- right: editorial spread (magazine page: rule line, company name, serif headline, text column) ---- */
-.xp-spread{--a:#2f7f82;--fs:1;position:relative;min-height:0;overflow:hidden;border-top:2px solid var(--ink);padding-top:clamp(14px,2vh,22px);
-  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(14px,2.4vh,28px) clamp(20px,2.4vw,40px)}
-.xp-meta{grid-column:1 / -1;display:flex;justify-content:space-between;gap:16px;font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted-paper)}
-.xp-lead{display:flex;flex-direction:column;gap:calc(14px * var(--fs));min-width:0}
-.xp-role{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.xp-role b{font:700 calc(clamp(26px,2.2vw,34px) * var(--fs))/1.1 var(--body);letter-spacing:-.025em;color:var(--a);transition:color 1s}
-.xp-role span{font:600 calc(12px * var(--fs)) var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-paper)}
-.xp-title{font:400 calc(clamp(34px,3.8vw,64px) * var(--fs))/.98 var(--serif);letter-spacing:-.015em}
-.xp-title em{font-style:italic;color:var(--a);transition:color 1s}
-.xp-title .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em}
-.xp-title .w>span{display:inline-block}
-.xp-body-text{align-self:start;border-left:1px solid rgba(23,24,29,.16);padding-left:clamp(18px,2vw,30px);display:flex;flex-direction:column;gap:calc(14px * var(--fs));min-width:0}
-.xp-body-text p{font-size:calc(clamp(14.5px,1.1vw,17px) * var(--fs));line-height:1.62;color:rgba(23,24,29,.86);max-width:62ch}
-.xp-body-text p.xp-tools{font:600 calc(12px * var(--fs))/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--a);border-top:1px solid rgba(23,24,29,.16);padding-top:12px}
+/* ---------- the opening: the title ---------- */
+.hs-title{flex:none;width:clamp(330px,64vw,1120px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,26px)}
+.hs-kick{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--note)}
+.hs-h1{font:700 clamp(68px,min(15vw,25vh),280px)/.84 var(--body);letter-spacing:-.06em;color:var(--ink);white-space:nowrap}
+.hs-h1 .ch,.hj-name .ch,.hs-stat-n .ch{display:inline-block;will-change:transform;transition:color .35s}
+.hs-h1 .ch.hot,.hj-name .ch.hot{color:var(--orange);transition:color .08s}
+.hs-lede{max-width:40ch;font-size:clamp(15px,1.25vw,20px);line-height:1.5;color:var(--soft)}
+.hs-index{list-style:none;margin:0;padding:0;max-width:560px}
+.hs-index li + li{border-top:1px solid var(--line)}
+.hs-index button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:34px auto 1fr auto;align-items:baseline;gap:12px;
+  padding:clamp(7px,1.3vh,12px) 0;font:600 clamp(17px,1.5vw,23px)/1.2 var(--body);letter-spacing:-.02em;color:var(--ink);transition:color .25s,transform .35s var(--ease)}
+.hs-index button span{font:600 12px var(--mono);color:var(--note);letter-spacing:.06em}
+.hs-index button em{font:400 14px var(--body);font-style:normal;color:var(--muted-paper);letter-spacing:0}
+.hs-index button i{font:500 13px var(--mono);font-style:normal;color:var(--muted-paper);letter-spacing:0}
+.hs-index button:hover{color:var(--note);transform:translateX(8px)}
+.hs-index button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hs-hint{font:400 clamp(19px,1.6vw,25px)/1.2 var(--hand);color:var(--note)}
+.hs-hint b{display:inline-block;font-weight:400;animation:hs-nudge 1.6s ease-in-out infinite}
+.hs-hint small{display:block;font-size:.72em;color:var(--muted-paper)}
+@keyframes hs-nudge{50%{transform:translateX(10px)}}
 
-/* phones / reduced motion: vertical timeline with a filling line */
-.xp-list{position:relative;padding-block:clamp(70px,10vw,110px);padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
-.xp-list>h2{font:700 clamp(42px,9vw,72px)/.95 var(--body);letter-spacing:-.05em;margin-bottom:8px}
-.xp-list>p{color:var(--muted-paper);margin-bottom:34px;max-width:46ch}
-.xpl-line{position:absolute;left:calc(max(20px, env(safe-area-inset-left, 0px)) + 7px);top:calc(clamp(70px,10vw,110px) + 150px);bottom:clamp(70px,10vw,110px);width:2px;background:rgba(23,24,29,.12)}
-.xpl-line i{position:absolute;inset:0;background:var(--ink);transform-origin:top;display:block}
-.xpl-item{position:relative;padding-left:36px;margin-bottom:26px}
-.xpl-dot{position:absolute;left:1px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid var(--ink)}
-.xpl-card{border-radius:18px;background:var(--c);padding:20px;display:grid;gap:10px}
-.xpl-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(23,24,29,.7)}
-.xpl-card h3{font:700 clamp(26px,7vw,36px)/1.02 var(--body);letter-spacing:-.04em}
-.xpl-role{font:600 13px var(--mono);color:rgba(23,24,29,.75)}
-.xpl-card ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
-.xpl-stat b{font:800 34px/1 var(--display);letter-spacing:-.05em;display:block}
-.xpl-stat span{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(23,24,29,.7)}
+/* ---------- a role: its name, a print of the work (stamped), and what I did ---------- */
+.hj{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head txt" "pic txt";
+  column-gap:clamp(36px,4.6vw,92px);row-gap:clamp(10px,2vh,22px)}
+.hj-year{position:absolute;z-index:-1;right:-4%;bottom:-6%;font:400 clamp(170px,44vh,520px)/.8 var(--serif);letter-spacing:-.04em;color:rgba(42,26,16,.055);white-space:nowrap;pointer-events:none;user-select:none}
+.hj-head{grid-area:head;align-self:end;display:flex;flex-direction:column;gap:8px}
+.hj-kick{font:600 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--note);white-space:nowrap}
+.hj-name{font:700 clamp(60px,15vh,172px)/.9 var(--body);letter-spacing:-.055em;color:var(--ink);white-space:nowrap}
+.hj-name .ln,.hs-h1 .ln{display:inline-block;overflow:hidden;padding:0 .04em .06em 0;margin-bottom:-.06em;vertical-align:top}
+.hj-pic{grid-area:pic;align-self:start;position:relative;margin:0}
+.hj-print{display:block;position:relative;filter:drop-shadow(0 16px 24px rgba(42,26,16,.28))}
+.hj-pic .xp-paper{width:auto}
+.hj .xp-tape{clip-path:polygon(3% 0,97% 0,100% 14%,96% 31%,99% 49%,95% 67%,100% 83%,97% 100%,3% 100%,0 86%,4% 69%,1% 52%,5% 35%,0 18%)}
+.hj .xp-paper::after{content:'';position:absolute;z-index:3;inset:0;pointer-events:none;
+  background:linear-gradient(138deg,rgba(255,252,244,0) 84%,rgba(255,252,244,.6) 92%,rgba(42,26,16,.16) 100%),
+    linear-gradient(180deg,rgba(255,252,244,.08),rgba(42,26,16,.06))}
+/* under the mouse the print tilts (handscroll.js) and lifts a little, and a light moves over it */
+.hj-tilt{display:block;position:relative;translate:0 0;transition:translate .5s var(--ease)}
+.hj-pic.is-near .hj-tilt{translate:0 -6px}
+.hj-shine{position:absolute;z-index:4;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;mix-blend-mode:soft-light;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,248,232,.95),rgba(255,248,232,.25) 26%,rgba(255,248,232,0) 52%)}
+.hj-pic.is-near .hj-shine{opacity:1}
+.hj-stamp{position:absolute;z-index:3;right:-34px;top:-38px;width:clamp(96px,12vh,128px);height:clamp(96px,12vh,128px);color:#c0561a;mix-blend-mode:multiply;filter:url(#hsStamp);pointer-events:none}
+.hj-stamp svg{width:100%;height:100%;overflow:visible}
+.hj-stamp circle{fill:none;stroke:currentColor}
+.hj-stamp text{fill:currentColor;font:600 10.5px var(--mono);letter-spacing:.14em}
+.hj-stamp .big{font:400 30px var(--serif);letter-spacing:0}
+.hj-txt{--fs:1;grid-area:txt;align-self:center;display:flex;flex-direction:column;gap:1em;font-size:calc(clamp(14px,1.04vw,18px) * var(--fs))}
+.hj-role{font:600 .76em/1.3 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--note)}
+.hj-title{font:400 2.2em/1.02 var(--serif);color:var(--ink)}
+.hj-out{display:flex;flex-wrap:wrap;gap:.5em 2em;padding:.9em 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hj-out p{display:grid;gap:.25em}
+.hj-out b{font:400 3em/.9 var(--serif);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hj-out span{font-size:.82em;line-height:1.35;color:var(--soft);max-width:26ch}
+.hj-pts{list-style:none;margin:0;padding:0;display:grid;gap:.55em}
+.hj-pts li{position:relative;padding-left:1.15em;line-height:1.5}
+.hj-pts li::before{content:'';position:absolute;left:0;top:.62em;width:.42em;height:.42em;border-radius:50%;background:var(--orange)}
+.hj-pts b{font-weight:600}
+.hj-tags{display:flex;flex-wrap:wrap;gap:7px}
+.hj-tags span{padding:4px 10px;border:1.5px solid rgba(42,26,16,.3);border-radius:5px;font:500 .74em var(--mono);color:var(--soft);background:rgba(255,250,241,.5)}
+.hj-note{font:400 1.45em/1.05 var(--hand);color:var(--note);transform:rotate(-2deg);transform-origin:0 50%}
+.hj-note svg{display:block;width:min(240px,100%);height:14px;margin-top:4px;fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round}
+/* ink splashes in the gap after a role */
+.hj-ink{--w:min(150px,var(--gap));position:absolute;z-index:-1;top:8%;right:calc(-.5 * var(--gap) - var(--w) / 2);width:var(--w);height:calc(var(--w) * .867);pointer-events:none;overflow:visible}
+.hj-ink circle,.hj-ink ellipse{fill:var(--ink);opacity:.8}
+
+/* ---------- the number, in brush ---------- */
+.hs-stat{flex:none;width:clamp(460px,78vw,1300px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,20px)}
+.hs-stat-k{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--note)}
+.hs-stat-n{position:relative;display:flex;align-items:center;gap:.18em;font:400 clamp(100px,min(14vw,30vh),340px)/.9 var(--serif);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+.hs-stat-n .was,.hs-stat-n .now{position:relative;display:inline-block}
+.hs-stat-n .was{color:rgba(42,26,16,.45)}
+.hs-stat-n svg{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hs-stat-n .strike{left:-8%;top:38%;width:116%;height:30%;stroke:#b8460d;stroke-width:9}
+.hs-stat-n .loop{left:-16%;top:-14%;width:132%;height:128%;stroke:#b8460d;stroke-width:6}
+.hs-stat-n .arw{width:.9em;height:.5em;stroke:var(--ink);stroke-width:7;position:relative}
+.hs-brush{width:100%;height:clamp(70px,15vh,170px);overflow:visible;margin-top:-1vh}
+.hs-brush path{fill:none;stroke:var(--ink);stroke-linecap:round;filter:url(#hsBrush)}
+.hs-stat-s{max-width:52ch;font-size:clamp(15px,1.25vw,20px);line-height:1.5;color:var(--soft)}
+.hs-stat-s b{color:var(--ink);font-weight:600}
+
+/* ---------- the kit: every tool, as paper tags dropped onto the strip ---------- */
+.hs-kit{flex:none;width:clamp(440px,74vw,1080px);display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.1vh,22px)}
+.hs-kit-k{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--note)}
+.hs-kit-h{font:400 clamp(42px,min(6.4vw,10.5vh),118px)/.95 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.hs-kit-h em{color:var(--note)}
+.hs-kit-by{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px clamp(14px,1.8vw,26px)}
+.hs-kit-by button{all:unset;cursor:pointer;display:inline-flex;gap:7px;align-items:baseline;padding:4px 0;border-bottom:2px solid transparent;
+  font:600 clamp(14px,1.15vw,18px)/1 var(--body);letter-spacing:-.01em;color:var(--muted-paper);transition:color .25s,border-color .3s}
+.hs-kit-by button b{font:600 11px var(--mono);letter-spacing:.06em;color:var(--note)}
+.hs-kit-by button:hover,.hs-kit-by button.on{color:var(--ink);border-color:var(--orange)}
+.hs-kit-by button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hs-kit-by small{font:400 clamp(18px,1.45vw,23px)/1 var(--hand);color:var(--note)}
+/* the board: cork in a thin wooden frame */
+.hs-kit-pile{list-style:none;margin:6px 0 0;max-width:1020px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(18px,3vh,28px) clamp(14px,1.4vw,22px);padding:clamp(24px,3.8vh,36px) clamp(18px,1.8vw,28px) clamp(20px,3.2vh,30px);
+  border:clamp(7px,.65vw,10px) solid #6b4527;border-radius:7px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .17 0 0 0 0 .07 0 0 0 1.6 -.62'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23c)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .78 0 0 0 1.5 -.8'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23l)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 30% 20%,#d2a66f,#bf8f58 70%,#b0814c);
+  box-shadow:inset 0 3px 8px rgba(42,26,16,.45),inset 0 0 0 1px rgba(255,235,200,.12),0 1px 0 rgba(255,240,215,.4),0 22px 34px -18px rgba(42,26,16,.6)}
+/* a label: an index card hanging from its pin at its own small angle (--tilt); it straightens when pointed at */
+.kt{--tilt:0deg;--px:50%;--dx:0px;--dy:0px;--pin:#d83a2e;--card:#fffcf5;--card-2:#f8efdd;--flap:#efe2c9;
+  position:relative;left:var(--dx);top:var(--dy);justify-self:center;width:calc(100% - var(--sw,0px));display:grid;justify-items:center;gap:6px;text-align:center;
+  padding:clamp(18px,2.6vh,22px) clamp(10px,1vw,16px) clamp(10px,1.5vh,13px);border-radius:2px 2px 3px 3px;
+  background:
+    linear-gradient(rgba(216,58,46,.42),rgba(216,58,46,.42)) 0 11px / 100% 1px no-repeat,
+    repeating-linear-gradient(180deg,transparent 0 15px,rgba(47,111,143,.11) 15px 16px) 0 12px / 100% calc(100% - 12px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(172deg,var(--card),var(--card-2));
+  box-shadow:0 0 0 1px rgba(42,26,16,.06),0 1px 0 rgba(42,26,16,.12),3px 10px 14px -8px rgba(42,26,16,.6);
+  rotate:var(--tilt);transform-origin:var(--px) 8px;translate:0 0;scale:1;
+  transition:rotate .7s cubic-bezier(.3,1.7,.45,1),translate .4s var(--ease),scale .4s var(--ease),filter .35s,box-shadow .4s}
+/* the pushpin */
+.kt::before{content:'';position:absolute;z-index:2;left:var(--px);top:-6px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.85) 0 2px,rgba(255,255,255,0) 3.5px),var(--pin);
+  box-shadow:inset -2px -3px 4px rgba(0,0,0,.3),2px 4px 3px rgba(42,26,16,.45)}
+/* a folded corner, on whichever corner that card curled (f-br, f-bl, f-tr; some lie flat):
+   the fold on the card, and a sliver of the cork board where the corner was */
+.kt::after{content:'';position:absolute;width:15px;height:15px;display:none}
+.kt.f-br::after{display:block;right:0;bottom:0;border-radius:0 0 3px 0;background:linear-gradient(315deg,#bb8b55 0 49%,rgba(42,26,16,.25) 50%,var(--flap) 56%,var(--card) 100%)}
+.kt.f-bl::after{display:block;left:0;bottom:0;border-radius:0 0 0 3px;background:linear-gradient(45deg,#bb8b55 0 49%,rgba(42,26,16,.25) 50%,var(--flap) 56%,var(--card) 100%)}
+.kt.f-tr::after{display:block;right:0;top:0;border-radius:0 2px 0 0;background:linear-gradient(225deg,#bb8b55 0 49%,rgba(42,26,16,.25) 50%,var(--flap) 56%,var(--card) 100%)}
+/* its catalogue number, in the top corner */
+.kt em{position:absolute;left:8px;right:auto;top:2px;font:500 9px/1 var(--mono);font-style:normal;letter-spacing:.06em;color:rgba(42,26,16,.38)}
+.kt b{font:600 clamp(15px,min(1.4vw,2.6vh),23px)/1.05 var(--body);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.kt.n-r em{left:auto;right:8px}
+/* who used it: a chip per role, with that role's colour */
+.kt-by{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.kt-by i{display:inline-flex;align-items:center;gap:4px;padding:3px 7px 3px 5px;border-radius:99px;background:rgba(42,26,16,.06);
+  font:500 9.5px/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+.kt-by i::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c)}
+/* used in more than one role: on a sticky-note orange */
+.kt.x2{--card:#f9cd8f;--card-2:#f2b768;--flap:#e3a55a}
+.kt.x2 .kt-by i{background:rgba(106,58,18,.12);color:#6a3a12}
+/* a picked role's labels lift off the cork a little, still hanging at their own angle */
+.kt:hover,.hs-kit.pick .kt.hit{translate:0 -3px;scale:1.035;box-shadow:0 0 0 1px rgba(42,26,16,.06),0 1px 0 rgba(42,26,16,.1),5px 18px 22px -10px rgba(42,26,16,.6)}
+/* the role buttons carry their colour too */
+.hs-kit-by button i{width:8px;height:8px;border-radius:50%;background:var(--c);align-self:center}
+.hs-kit.pick .kt:not(.hit){filter:opacity(.4) saturate(.35) blur(.4px)}
+.hs-kit.pick .kt.hit{z-index:1}
+
+/* the heading, with the maker's seal pressed on to its right */
+.hs-kit-head{position:relative;display:flex;flex-direction:column;gap:clamp(10px,2.1vh,22px);max-width:1020px}
+.hs-seal{position:absolute;right:2%;top:50%;margin-top:calc(clamp(78px,min(8vw,13vh),118px) * -.5);width:clamp(78px,min(8vw,13vh),118px);aspect-ratio:1;
+  color:#b5440f;mix-blend-mode:multiply;filter:url(#hsStamp);opacity:.9;transform:rotate(-7deg)}
+.hs-seal svg{display:block;width:100%;height:100%}
+.hs-seal rect{fill:currentColor;stroke:currentColor}
+.hs-seal rect + rect{fill:none;stroke:#f2e9d8}
+.hs-seal text{fill:#f2e9d8;font:400 25px var(--serif);text-anchor:middle;letter-spacing:.04em}
+
+@media (max-width: 700px){
+  .hs-who{display:none}
+  .hs-nav{gap:16px;position:static;transform:none}
+  .hs-count{display:none}
+  .hj-stamp{right:-14px;top:-30px}
+  .hs-kit{width:calc(100vw - 72px)}
+  .hs-kit-pile{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kt b{white-space:normal}
+  /* phones: a more compact board, so the whole kit fits the screen height */
+  .hs-kit{gap:10px}
+  .hs-kit-head{gap:8px}
+  .hs-kit-h{font-size:34px}
+  .hs-kit-pile{gap:14px 10px;padding:18px 12px 14px;border-width:6px}
+  .kt{padding:12px 8px 8px}
+  .kt b{font-size:14px}
+  .kt-by i{font-size:8.5px;padding:2px 5px 2px 4px}
+  .kt em{display:none}
+  .hs-seal{width:46px;margin-top:0;top:-16px;right:0}
+  .hs-kit-by small{display:none}
+}
+
+/* ---------- a role's print: drawn in a 960 x 600 space, scaled to the sheet (src/js/experience/prints.js) ---------- */
+.xp-paper{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:16 / 10;background:#f6eedf}
+.xp-tape{position:absolute;z-index:2;top:-12px;left:50%;width:22%;max-width:130px;min-width:56px;height:28px;
+  transform:translateX(-50%) rotate(-2.5deg);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 3px,transparent 3px 7px),rgba(226,206,168,.84);
+  box-shadow:0 1px 2px rgba(42,26,16,.12)}
+.xs{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;padding:34px 40px 38px;display:flex;flex-direction:column;gap:20px;
+  color:#2a1a10;font-family:var(--body);text-align:left}
+.xs-h{display:flex;justify-content:space-between;align-items:baseline;font:500 23px/1.2 var(--body);color:#5a4634}
+.xs-h b{font:600 18px var(--mono);letter-spacing:.08em;color:#a24f0e}
+.xs-body{flex:1;min-height:0;display:grid;grid-template-columns:556px minmax(0,1fr);gap:30px}
+/* EY: the gate camera */
+.xs-cam{position:relative;background:#1a1410;border-radius:12px;overflow:hidden}
+.xs-cam svg{position:absolute;inset:16px 26px;width:calc(100% - 52px);height:calc(100% - 32px)}
+.xs-cam .ctr{fill:#3b3029;stroke:#d8cbb6;stroke-width:1.5}
+.xs-cam .rib{stroke:#8d7f6e;stroke-width:1.2}
+.xs-cam .cab{fill:#4a3a2e;stroke:#d8cbb6;stroke-width:1.5}
+.xs-cam .glass{fill:#7ebec0;opacity:.35;stroke:#d8cbb6;stroke-width:1.2}
+.xs-cam .plate{fill:#f3e9da}
+.xs-cam .chassis{fill:#2c2420;stroke:#8d7f6e}
+.xs-cam .wheel{fill:#120d0a;stroke:#d8cbb6;stroke-width:1.5}
+.xs-cam .box{fill:none;stroke:#ecb83e;stroke-width:2.6}
+.xs-cam .cn{position:absolute;width:26px;height:26px;border:3px solid #f3e9da;opacity:.7}
+.xs-cam .tl{left:14px;top:14px;border-right:0;border-bottom:0}.xs-cam .tr{right:14px;top:14px;border-left:0;border-bottom:0}
+.xs-cam .bl{left:14px;bottom:14px;border-right:0;border-top:0}.xs-cam .br{right:14px;bottom:14px;border-left:0;border-top:0}
+.xs-reads{margin:0;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.xs-reads dt{font-size:19px;color:#6f5a4a;margin-bottom:4px}
+.xs-reads dd{margin:0;font:600 26px var(--mono);min-height:34px;white-space:nowrap}
+.xs-reads dd.ok::after{content:' ✓';color:#22696b}
+/* Turing: the example and the rubric */
+.xs-code{margin:0;background:#1d1611;color:#efe6d6;font:19px/1.68 var(--mono);padding:22px 24px;border-radius:12px;white-space:pre;overflow:hidden}
+.xs-code .k{color:#ecb83e}.xs-code .f{color:#7ebec0}.xs-code .c{color:#a89580;font-style:italic}
+.xs-rub{display:flex;flex-direction:column;justify-content:center;gap:26px}
+.xs-rub table{width:100%;border-collapse:collapse;font-size:21px}
+.xs-rub th{font:600 18px var(--body);text-align:left;color:#6f5a4a;padding:0 0 10px}
+.xs-rub th + th,.xs-rub td + td{text-align:center;width:58px}
+.xs-rub td{padding:10px 0;border-top:2px solid rgba(42,26,16,.12);height:58px}
+.xs-rub td.y{color:#22696b;font-weight:700;font-size:26px}
+.xs-rub td.n{color:#b0a090}
+.xs-pick{font:400 30px/1.1 var(--serif)}
+.xs-pick b{font-weight:400;color:#a24f0e}
+/* WebOsmotic: the same question, before and now */
+.xs-one{display:flex;flex-direction:column;justify-content:center;gap:28px}
+.xs-q{font:italic 400 46px/1.1 var(--serif);margin-bottom:6px}
+.xs-lane{display:grid;grid-template-columns:110px 1fr 110px;align-items:center;gap:20px}
+.xs-lane span{font:600 24px var(--body)}
+.xs-bar{height:32px;border-radius:16px;background:rgba(42,26,16,.09);overflow:hidden}
+.xs-bar i{display:block;height:100%;width:100%;background:#8f7d6d;transform-origin:0 50%;border-radius:16px}
+.xs-lane.now .xs-bar i{background:#2a1a10}
+.xs-lane b{font:600 28px var(--body);font-variant-numeric:tabular-nums;text-align:right}
+.xs-lane.now.done b{color:#22696b}
+.xs-route{display:flex;align-items:center;gap:14px;margin-top:10px;padding-top:26px;border-top:2px solid rgba(42,26,16,.12)}
+.xs-route span{padding:10px 18px;border-radius:999px;border:2px solid rgba(42,26,16,.22);font:600 19px var(--body);color:#5a4634;transition:background .3s,color .3s,border-color .3s}
+.xs-route span.on{background:#2a1a10;border-color:#2a1a10;color:#f3e9da}
+.xs-route em{font-style:normal;font-size:22px;color:#8f7d6d}
+
+/* a single label you point at swings on its pin, and settles */
+.kt:hover{animation:kt-swing 1.1s cubic-bezier(.3,.6,.4,1)}
+@keyframes kt-swing{
+  0%{rotate:var(--tilt)} 22%{rotate:calc(var(--tilt) + 4deg)} 48%{rotate:calc(var(--tilt) - 2.6deg)}
+  70%{rotate:calc(var(--tilt) + 1.2deg)} 86%{rotate:calc(var(--tilt) - .4deg)} 100%{rotate:var(--tilt)}}

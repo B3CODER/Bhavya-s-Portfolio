@@ -243,9 +243,13 @@ export function initRoom() {
     });
   });
 
-  // the little AI smart speaker on the two books, drawn live: knit-fabric cylinder lit by the lamp from the left,
-  // matte top with four buttons, an orange light ring that sweeps round, and a warm glow spilling onto the book.
-  // Two canvases over photo pixels 1557..1687 × 776..840: the glow (screen-blended) under the speaker.
+  // ---------- the little AI smart speaker on the red book ----------
+  // A fabric-wrapped puck, rendered once pixel by pixel as a solid of revolution (so it has real shape and light):
+  // knit fabric over the side and its rounded top edge, a matte plastic top with four dimpled buttons, and a frosted
+  // light ring round the top's edge. It is lit like the room around it: the warm lamp from the far left, a cool hint
+  // of the TV, a red bounce from the book under it, a dark contact shadow and a soft shadow thrown to the right.
+  // Only the light ring (a slow amber sweep) and its glow are drawn every frame, on top of that still render.
+  // Two canvases over photo pixels 1557..1687 × 776..840: the ring's spill on the book (screen-blended), and the speaker.
   const SPK = { x: 1557, y: 776, w: 130, h: 64, k: 3.6 };     // photo box; k = canvas px per photo px
   const mkCanvas = (cls) => {
     const c = document.createElement('canvas'); c.className = cls; c.width = SPK.w * SPK.k; c.height = SPK.h * SPK.k;
@@ -253,60 +257,143 @@ export function initRoom() {
     stage.appendChild(c); return c.getContext('2d');
   };
   const sg = mkCanvas('room-spk-glow'), sp = mkCanvas('room-spk');
-  const CX = (1622 - SPK.x) * SPK.k, BASE = (826 - SPK.y) * SPK.k, TAU = Math.PI * 2;
-  const RX = 122, RY = 28, TOP = BASE - 76, BOT = BASE - 6;
-  const ell = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); };
-  const bodyPath = (g) => { g.beginPath(); g.moveTo(CX - RX, TOP); g.lineTo(CX - RX, BOT); g.ellipse(CX, BOT, RX, RY, 0, Math.PI, 0, true); g.lineTo(CX + RX, TOP); g.closePath(); };
-  // the still parts are drawn once into an offscreen canvas
-  const still = document.createElement('canvas'); still.width = sp.canvas.width; still.height = sp.canvas.height;
+  const CW = sp.canvas.width, CH = sp.canvas.height, TAU = Math.PI * 2;
+  // sizes in canvas px. The camera looks down ~12°, the same as the books' top faces in the photo (depth/width ≈ .215),
+  // and the foot sits in the middle of the red book's top face (canvas y 130..200).
+  const CX = (1622 - SPK.x) * SPK.k, BASE = 166;
+  const R = 112, HT = 90, FT = 14, FB = 9;            // radius, height, rounding of the top and bottom edges
+  const SIN = 0.215, COS = Math.sqrt(1 - SIN * SIN);
+  const RP = R - FT, RING_IN = RP - 7;                // flat top plate radius; the light ring is its outer 7px band
+  const TOPY = BASE - HT * COS;                       // screen y of the top's centre
+
+  function renderPuck() {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d'), img = g.createImageData(CW, CH), px = img.data, zb = new Float32Array(CW * CH).fill(-1e9);
+    const nrm = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+    const LAMP = nrm(-0.9, 0.4, 0.2), TV = nrm(-0.45, 0.2, 0.87), V = [0, SIN, COS];
+    const HL = nrm(LAMP[0] + V[0], LAMP[1] + V[1], LAMP[2] + V[2]);
+    const LC = [1, 0.7, 0.46], TC = [0.55, 0.65, 0.8], AM = [0.07, 0.052, 0.042], BC = [0.5, 0.1, 0.08]; // lamp, TV, room, red book
+    const toS = (v) => 255 * Math.pow(Math.min(1, Math.max(0, v)), 1 / 2.2);
+    const put = (X, h, Z, col) => {
+      const x = (CX + X) | 0, y = (BASE - h * COS + Z * SIN) | 0;
+      if (x < 0 || y < 0 || x >= CW || y >= CH) return;
+      const i = y * CW + x, d = Z * COS + h * SIN; // orthographic, depth toward the camera
+      if (d <= zb[i]) return;
+      zb[i] = d; px[4 * i] = toS(col[0]); px[4 * i + 1] = toS(col[1]); px[4 * i + 2] = toS(col[2]); px[4 * i + 3] = 255;
+    };
+    // knit fabric: soft wrapped diffuse, a velvety sheen at grazing angles, darker toward the foot
+    const fabric = (N, u, v, h) => {
+      const weave = Math.sin(u * 2.3) * Math.sin(v * 2.3 + 1.3 * Math.sin(u * 0.37));
+      const A = 0.05 * (1 + 0.16 * weave + 0.16 * (hash(Math.floor(u / 1.6), Math.floor(v / 1.6)) - 0.5));
+      const ao = 0.42 + 0.58 * smooth(0, 22, h);
+      const dl = Math.max(0, (dot(N, LAMP) + 0.12) / 1.12), dtv = Math.max(0, (dot(N, TV) + 0.3) / 1.3);
+      const sheen = Math.pow(1 - Math.max(0, dot(N, V)), 2.2) * Math.max(0, dot(N, LAMP) + 0.45);
+      const bounce = Math.max(0, -N[1]) * 0.6 + (1 - smooth(0, 28, h)) * 0.25;
+      return [0, 1, 2].map((k) => (A * (AM[k] + 1.15 * dl * LC[k] + 0.3 * dtv * TC[k] + bounce * BC[k]) + 0.07 * sheen * LC[k]) * ao);
+    };
+    // matte plastic top, a touch brighter on the lamp's side; the ring's frosted diffuser is pale when unlit
+    const plastic = (N, x, A) => {
+      const dl = Math.max(0, dot(N, LAMP)) * (1 + 0.22 * (-x / RP)), dtv = Math.max(0, dot(N, TV));
+      const nh = Math.max(0, dot(N, HL)), spec = Math.pow(nh, 40) * 0.6 + Math.pow(nh, 5) * 0.03;
+      return [0, 1, 2].map((k) => A * (AM[k] + 1.1 * dl * LC[k] + 0.3 * dtv * TC[k]) + spec * LC[k]);
+    };
+    // the side: a profile (foot rounding, straight wall, top rounding) swept round the axis
+    const prof = []; let v = 0;
+    const add = (r, h, nr, nh) => { const p = prof[prof.length - 1]; if (p) v += Math.hypot(r - p[0], h - p[1]); prof.push([r, h, nr, nh, v]); };
+    for (let a = -Math.PI / 2; a < 0; a += 0.35 / FB) add(R - FB + FB * Math.cos(a), FB + FB * Math.sin(a), Math.cos(a), Math.sin(a));
+    for (let h = FB; h < HT - FT; h += 0.35) add(R, h, 1, 0);
+    for (let a = 0; a <= Math.PI / 2 + 1e-6; a += 0.35 / FT) add(R - FT + FT * Math.cos(a), HT - FT + FT * Math.sin(a), Math.cos(a), Math.sin(a));
+    for (const [r, h, nr, nh, pv] of prof) {
+      for (let f = 0; f < TAU; f += 0.4 / r) {
+        const s = Math.sin(f), co = Math.cos(f), N = [nr * s, nh, nr * co];
+        if (dot(N, V) < -0.02) continue; // faces away
+        put(r * s, h, r * co, fabric(N, f * r, pv, h));
+      }
+    }
+    // the top plate: four dimpled buttons in a cross, a thin seam, then the frosted ring band
+    const BTN = [[0, 0.5], [0, -0.5], [-0.5, 0], [0.5, 0]].map(([x, z]) => [x * RP, z * RP]), RB = 9;
+    for (let p = 0; p <= RP; p += 0.35) {
+      for (let f = 0; f < TAU; f += 0.4 / Math.max(p, 0.6)) {
+        const x = p * Math.sin(f), z = p * Math.cos(f);
+        let N = [0, 1, 0], A = 0.045;
+        if (p >= RING_IN) A = 0.2;
+        else if (p > RING_IN - 1.6) A = 0.012; // seam between plate and ring
+        else for (const [bx, bz] of BTN) {
+          const dx = x - bx, dz = z - bz, d = Math.hypot(dx, dz);
+          if (d < RB) { N = d > RB - 1.4 ? nrm(dx / d * 0.55, 1, dz / d * 0.55) : nrm(-dx / RB * 0.7, 1, -dz / RB * 0.7); A = 0.04; break; } // a lit lip, then the dish
+        }
+        put(x, HT, z, plastic(N, x, A));
+      }
+    }
+    // soften by a fraction of a pixel, so it sits in the slightly soft photo instead of looking cut out
+    const src = new Uint8ClampedArray(px), w = [1, 2, 1];
+    for (let y = 1; y < CH - 1; y++) for (let x = 1; x < CW - 1; x++) {
+      let r = 0, gg = 0, b = 0, a = 0;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const k = 4 * ((y + j) * CW + x + i), wt = w[i + 1] * w[j + 1], al = src[k + 3] * wt;
+        r += src[k] * al; gg += src[k + 1] * al; b += src[k + 2] * al; a += al;
+      }
+      const o = 4 * (y * CW + x);
+      if (a) { px[o] = r / a; px[o + 1] = gg / a; px[o + 2] = b / a; } px[o + 3] = a / 16;
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
+
+  const still = document.createElement('canvas'); still.width = CW; still.height = CH;
   {
     const g = still.getContext('2d');
-    const sh = g.createRadialGradient(CX, BASE + 4, 4, CX, BASE + 4, RX * 1.35); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sh; ell(g, CX, BASE + 4, RX * 1.35, RX * 0.3); g.fill();
-    const sd = g.createLinearGradient(CX - RX, 0, CX + RX, 0);
-    sd.addColorStop(0, '#1d1e22'); sd.addColorStop(0.22, '#4b4c52'); sd.addColorStop(0.45, '#1d1e22'); sd.addColorStop(1, '#07080a');
-    g.fillStyle = sd; bodyPath(g); g.fill();
-    g.save(); bodyPath(g); g.clip(); g.fillStyle = 'rgba(255,255,255,.035)';
-    for (let y = TOP; y < BOT + RY; y += 3) for (let x = CX - RX; x < CX + RX; x += 3) if (((x + y) / 3) % 2 < 1) g.fillRect(x, y, 1.4, 1.4);
-    g.restore();
-    // soft vertical sheen where the lamp catches the fabric, and a darker band near the foot
-    const sheen = g.createLinearGradient(CX - RX, 0, CX - RX * 0.2, 0);
-    sheen.addColorStop(0, 'rgba(255,214,160,0)'); sheen.addColorStop(0.45, 'rgba(255,214,160,.10)'); sheen.addColorStop(1, 'rgba(255,214,160,0)');
-    g.save(); bodyPath(g); g.clip(); g.fillStyle = sheen; g.fillRect(CX - RX, TOP, RX * 0.8, BOT + RY - TOP);
-    const foot = g.createLinearGradient(0, BOT - 14, 0, BOT + RY); foot.addColorStop(0, 'rgba(0,0,0,0)'); foot.addColorStop(1, 'rgba(0,0,0,.45)');
-    g.fillStyle = foot; g.fillRect(CX - RX, BOT - 14, RX * 2, RY + 14); g.restore();
-    // rounded top edge: a lit bevel on the near-left, dark on the far side
-    g.fillStyle = '#5d5e64'; ell(g, CX, TOP, RX, RY); g.fill();
-    g.strokeStyle = 'rgba(255,224,180,.45)'; g.lineWidth = 3; g.beginPath(); g.ellipse(CX, TOP + 1, RX - 1, RY - 1, 0, Math.PI * 0.55, Math.PI * 1.15); g.stroke();
-    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.beginPath(); g.ellipse(CX, TOP, RX - 1, RY - 1, 0, Math.PI * 1.3, Math.PI * 1.95); g.stroke();
-    const tg = g.createLinearGradient(CX - RX, TOP - RY, CX + RX, TOP + RY); tg.addColorStop(0, '#4f5056'); tg.addColorStop(1, '#202125');
-    g.fillStyle = tg; ell(g, CX, TOP + 1, RX - 5, RY - 2); g.fill();
-    // the groove the light ring sits in
-    g.strokeStyle = '#0d0e10'; g.lineWidth = 10; ell(g, CX, TOP + 1, RX - 16, RY - 7); g.stroke();
-    // matte texture on the top face
-    g.save(); ell(g, CX, TOP + 1, RX - 5, RY - 2); g.clip(); g.fillStyle = 'rgba(255,255,255,.025)';
-    for (let k = 0; k < 900; k++) g.fillRect(CX - RX + Math.random() * RX * 2, TOP - RY + Math.random() * RY * 2, 1.2, 1.2);
-    g.restore();
+    const blob = (x, y, rx, sy, inner, col, a) => {
+      g.save(); g.translate(x, y); g.scale(1, sy);
+      const gr = g.createRadialGradient(0, 0, rx * inner, 0, 0, rx); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore();
+    };
+    blob(CX + R * 0.6, BASE - 5, R * 1.35, 0.2, 0, '10,6,4', 0.5);   // the lamp is far left: a long soft shadow to the right
+    blob(CX, BASE + 1, R * 1.12, SIN, 0.72, '6,4,3', 0.9);          // contact shadow, tight under the foot
+    // the power cable leaves the back and curls off over the book's back edge
+    g.lineCap = 'round';
+    const cable = () => { g.beginPath(); g.moveTo(CX + 60, BASE - 24); g.bezierCurveTo(CX + R, BASE - 28, CX + R + 20, 150, CX + R + 26, 131); };
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 7; g.translate(3, 2); cable(); g.stroke(); g.translate(-3, -2);
+    g.strokeStyle = '#141311'; g.lineWidth = 4.5; cable(); g.stroke();
+    g.strokeStyle = 'rgba(255,200,150,.16)'; g.lineWidth = 1.2; g.translate(-0.8, -1.4); cable(); g.stroke(); g.translate(0.8, 1.4);
+    g.drawImage(renderPuck(), 0, 0);
   }
+
+  const ringSeg = (g, a0, a1, rIn, rOut) => {
+    g.beginPath(); g.ellipse(CX, TOPY, rOut, rOut * SIN, 0, a0, a1); g.ellipse(CX, TOPY, rIn, rIn * SIN, 0, a1, a0, true); g.closePath();
+  };
   function drawSpeaker(t) {
-    sg.clearRect(0, 0, sg.canvas.width, sg.canvas.height);
-    const a = 0.24 + 0.06 * Math.sin(t * 2), gr = sg.createRadialGradient(CX, BASE + 2, 4, CX, BASE + 2, RX * 1.7);
-    gr.addColorStop(0, `rgba(240,150,60,${a})`); gr.addColorStop(1, 'rgba(240,150,60,0)');
-    sg.fillStyle = gr; ell(sg, CX, BASE + 2, RX * 1.7, RX * 0.36); sg.fill();
-    sp.clearRect(0, 0, sp.canvas.width, sp.canvas.height);
+    const pulse = 0.86 + 0.14 * Math.sin(t * 1.3), head = (t * 1.5) % TAU;
+    const glowAt = (a) => (0.2 + 0.8 * Math.exp(-((((head - a) % TAU) + TAU) % TAU) * 1.5)) * pulse; // bright head, fading tail
+    // faint amber spill on the book round the foot
+    sg.clearRect(0, 0, CW, CH);
+    sg.save(); sg.translate(CX, BASE); sg.scale(1, SIN * 1.3);
+    const gr = sg.createRadialGradient(0, 0, R * 0.85, 0, 0, R * 1.6);
+    gr.addColorStop(0, `rgba(235,140,60,${0.14 * pulse})`); gr.addColorStop(1, 'rgba(235,140,60,0)');
+    sg.fillStyle = gr; sg.beginPath(); sg.arc(0, 0, R * 1.6, 0, TAU); sg.fill(); sg.restore();
+
+    sp.clearRect(0, 0, CW, CH);
     sp.drawImage(still, 0, 0);
-    const n = 48, rx = RX - 16, ry = RY - 7, y = TOP + 1;
-    for (let k = 0; k < n; k++) {
-      const a0 = (k / n) * TAU, head = ((a0 - t * 2) % TAU + TAU) % TAU, b = 0.25 + 0.75 * Math.exp(-head * 1.6);
-      sp.strokeStyle = `rgba(245,160,70,${b})`; sp.lineWidth = 6;
-      sp.shadowColor = `rgba(245,160,70,${b})`; sp.shadowBlur = 16 * b;
-      sp.beginPath(); sp.ellipse(CX, y, rx, ry, 0, a0, a0 + TAU / n + 0.02); sp.stroke();
+    sp.globalCompositeOperation = 'lighter';
+    // bloom: the ring's light on the plate, the fabric rim and the air, strongest round the sweeping head
+    sp.lineWidth = 6;
+    for (let k = 0, n = 12; k < n; k++) {
+      const a0 = (k / n) * TAU, b = glowAt(a0 + TAU / n / 2);
+      sp.shadowColor = `rgba(255,135,45,${0.75 * b})`; sp.shadowBlur = 8 + 22 * b;
+      sp.strokeStyle = `rgba(255,140,50,${0.16 * b})`;
+      sp.beginPath(); sp.ellipse(CX, TOPY, RP - 3, (RP - 3) * SIN, 0, a0, a0 + TAU / n + 0.02); sp.stroke();
     }
     sp.shadowBlur = 0;
-    [-40, -14, 14, 40].forEach((d) => { // buttons: a small dark dimple with a lit lower lip
-      sp.fillStyle = '#121315'; ell(sp, CX + d, y, 8, 3.2); sp.fill();
-      sp.strokeStyle = 'rgba(255,224,180,.22)'; sp.lineWidth = 1.2; sp.beginPath(); sp.ellipse(CX + d, y, 8, 3.2, 0, 0.2, Math.PI - 0.2); sp.stroke();
-    });
+    // the lit diffuser: amber, running to a warm white where the head is brightest
+    for (let k = 0, n = 72; k < n; k++) {
+      const a0 = (k / n) * TAU, b = glowAt(a0);
+      sp.fillStyle = `rgba(255,${Math.round(110 + 100 * b)},${Math.round(30 + 110 * b * b)},${0.18 + 0.62 * b})`;
+      ringSeg(sp, a0, a0 + TAU / n + 0.01, RING_IN, RP); sp.fill();
+    }
+    sp.globalCompositeOperation = 'source-over';
   }
   drawSpeaker(0);
 
