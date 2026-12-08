@@ -1,11 +1,11 @@
 /* ---------- Experience: a list on paper (src/js/experience/experience.js) ---------- */
 .hs{--red:#a3200f;--soft:#5d5347;position:relative;overflow:hidden;color:var(--ink);min-height:100vh;min-height:100svh;display:grid;
-  grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);column-gap:4vw;padding:clamp(100px,14vh,140px) 5vw clamp(50px,8vh,90px);
+  grid-template-columns:minmax(0,20vw) minmax(0,1fr);column-gap:3vw;padding:clamp(100px,14vh,140px) 3.4vw clamp(50px,8vh,90px) 5vw;
   background:url(/img/paper-tile.webp) 0 0/1280px 640px #f2e9d8}
-.xl-h{font:700 clamp(56px,6.6vw,124px)/.95 var(--body);letter-spacing:-.055em}
+.xl-h{font:700 clamp(40px,4.3vw,84px)/.95 var(--body);letter-spacing:-.055em}
 .xl{list-style:none;margin:0;padding:0;display:grid;align-content:space-between;gap:clamp(30px,4.6vh,56px)}
 .xl-i{position:relative;outline:none}
-.xl-r{display:grid;grid-template-columns:clamp(200px,19vw,310px) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(20px,2.4vw,40px)}
+.xl-r{display:grid;grid-template-columns:clamp(180px,17vw,290px) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(20px,2.4vw,40px)}
 .xl-r > *{position:relative}
 .xl-r img{grid-column:1;grid-row:1 / -1;align-self:center;display:block;width:100%;height:auto;filter:grayscale(1)}
 .xl-hd{grid-column:2;grid-row:2}
@@ -17,9 +17,9 @@
 /* the two lines and the points lie in the same place */
 .xl-tx{grid-column:2;grid-row:3;display:grid}
 .xl-tx > *{grid-area:1 / 1}
-.xl-t{font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);color:var(--soft);max-width:42ch;text-wrap:pretty}
-.xl-p{list-style:none;margin:0;padding:0;display:grid;gap:.3em;font:400 clamp(16px,1.18vw,19px)/1.4 var(--body);color:var(--soft);opacity:0}
-.xl-p li{position:relative;padding-left:1.35em}
+.xl-t{font:400 clamp(16px,1.2vw,19px)/1.5 var(--body);color:var(--soft);max-width:56ch;text-wrap:pretty}
+.xl-p{list-style:none;margin:0;padding:0;display:grid;gap:.38em;font:400 clamp(15px,1.01vw,18px)/1.38 var(--body);color:var(--soft);opacity:0}
+.xl-p li{position:relative;padding-left:1.35em;text-wrap:pretty}
 .xl-p li::before{content:'';position:absolute;left:0;top:.62em;width:.75em;height:2.5px;border-radius:2px;background:#e08a2c;transform:rotate(-4deg)}
 .xl-p b{font-weight:600;color:var(--red)}
 
@@ -37,8 +37,9 @@
 .xl-over .xl-p{color:#f1e2cb;opacity:1}
 
 @media (max-width:899px),(hover:none){
+  .xl-h{font-size:56px}
   .hs{grid-template-columns:minmax(0,1fr);row-gap:30px;align-content:start;padding:104px 24px 70px}
-  .xl{gap:40px}
+  .xl{gap:60px}
   .xl-r{grid-template-columns:minmax(120px,34vw) minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px}
   .xl-r img{grid-row:1}
   .xl-hd{grid-row:1;align-self:center}
@@ -49,5 +50,5 @@
   .xl-t{display:none}
   .xl-p{opacity:1}
   .xl-p li{text-wrap:pretty}
-  .xl-over > .xl-ink{inset:-18px -16px}
+  .xl-over > .xl-ink{inset:-26px -16px}
 }

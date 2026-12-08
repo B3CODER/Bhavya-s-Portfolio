@@ -67,7 +67,7 @@
   <div class="room-stage" id="roomStage">
     <img class="room-photo" src="/img/room.webp?v=24" width="1920" height="1080" alt="A yellow retro TV on a wooden desk at night, a brass lamp and a steaming mug on its left, and a bookshelf with five coloured notebooks, one for each project." fetchpriority="high" draggable="false">
   </div>
-  <h1 class="sr-only">Bhavya Shah · AI Engineer in Surat, India. I build RAG pipelines, tool-calling agents and real-time voice assistants.</h1>
+  <h1 class="sr-only">Bhavya Shah · AI Engineer. I turn ML and deep learning research into real products: RAG systems, AI agents and voice AI that deliver.</h1>
   <div class="hero-cap" id="roomCap" aria-live="polite"></div>
   <div class="hero-foot"><span>Surat, India</span><span>scroll ↓</span></div>
 </section>
@@ -120,19 +120,37 @@
       <ul class="ct-rows">
         <li><a href="https://www.linkedin.com/in/bhavya-shah-992ab5219/" target="_blank" rel="noopener" data-k="linkedin"><span class="ct-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg></span>LinkedIn</a></li>
         <li><a href="https://github.com/B3CODER" target="_blank" rel="noopener" data-k="github"><span class="ct-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg></span>GitHub</a></li>
-        <!-- TODO: link the resume PDF -->
-        <li><a href="#top" data-k="resume"><span class="ct-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg></span>Resume · PDF</a></li>
+        <li><a href="/Bhavya_Shah_Resume.pdf" target="_blank" rel="noopener" data-k="resume"><span class="ct-box"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-11"/></svg></span>Resume · PDF</a></li>
       </ul>
       <a class="ct-btn" id="ctChat" href="#contact">let's chat!</a>
-      <div class="ct-mail" id="ctMail" hidden></div>
     </div>
-    <div class="ct-frame" aria-hidden="true">
-      <svg class="ct-border" viewBox="0 0 300 280" preserveAspectRatio="none"><path d="M18 14c80-6 180-4 266 4 6 4 6 10 6 18 2 70 0 150-4 220-4 8-10 10-18 10-80 2-170 2-246-2-8-2-12-8-12-16-2-74-2-150 0-222 0-6 4-10 8-12z"/></svg>
-      <svg class="ct-pic" id="ctPic" viewBox="0 0 200 180"></svg>
+    <div class="ct-frame" id="ctFrame">
+      <svg class="ct-border" aria-hidden="true" viewBox="0 0 300 280" preserveAspectRatio="none"><path d="M18 14c80-6 180-4 266 4 6 4 6 10 6 18 2 70 0 150-4 220-4 8-10 10-18 10-80 2-170 2-246-2-8-2-12-8-12-16-2-74-2-150 0-222 0-6 4-10 8-12z"/></svg>
+      <svg class="ct-pic" id="ctPic" aria-hidden="true" viewBox="0 0 200 180"></svg>
+      <form class="ct-form" id="ctForm" hidden>
+        <label for="ctEmail">Your email</label>
+        <input id="ctEmail" name="email" type="email" autocomplete="email" maxlength="200" required>
+        <label for="ctMsg">Message</label>
+        <textarea id="ctMsg" name="message" rows="7" data-lenis-prevent maxlength="5000" required></textarea>
+        <input class="ct-trap" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">send</button>
+        <p class="ct-note" role="status"></p>
+      </form>
     </div>
   </div>
 
-  <p class="ct-sign">Bhavya</p>
+  <!-- the maker's seal, in uneven red ink -->
+  <svg class="ct-seal" viewBox="0 0 100 100" role="img" aria-label="Bhavya Shah">
+    <filter id="sealInk" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in" result="s"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="s" in2="w" scale="3"/>
+    </filter>
+    <g><rect x="4" y="4" width="92" height="92" rx="7" stroke-width="5"/><rect x="13" y="13" width="74" height="74" rx="3" stroke-width="1.8"/>
+    <text x="50" y="47" textLength="58" lengthAdjust="spacingAndGlyphs">BHAVYA</text><text x="50" y="76" textLength="50" lengthAdjust="spacingAndGlyphs">SHAH</text></g>
+  </svg>
 </footer>
 
 <script type="module" src="/src/main.js"></script>

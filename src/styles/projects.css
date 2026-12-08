@@ -115,6 +115,7 @@
 .d3 .brief h3{font-size:34px}
 .pts{list-style:none;margin:20px 0 22px;padding:0;display:grid;gap:12px;font-size:15.5px;line-height:1.42}
 .pts li{position:relative;padding-left:20px}
+.pts b{font-weight:700;color:var(--dk)}
 .pts li::before{content:'';position:absolute;left:1px;top:.52em;width:7px;height:7px;border-radius:50%;background:var(--dk)}
 .st{margin-top:auto;display:flex;gap:7px;flex-wrap:wrap;font:600 12px var(--mono)}
 .st span{padding:5px 10px;border:1px solid rgba(42,26,16,.4);border-radius:4px}

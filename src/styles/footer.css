@@ -26,20 +26,34 @@
 .ct-rows a.on .ct-box svg,.ct-rows a:focus-visible .ct-box svg{stroke-dashoffset:0;opacity:1}
 .ct-btn{align-self:center;display:inline-block;margin-top:26px;padding:10px 26px;border:2px solid var(--orange);border-radius:6px 9px 7px 10px;
   font:400 20px/1 var(--hand);color:var(--orange);text-decoration:none;transform:rotate(-1deg);transition:background .3s,color .3s}
-.ct-mail{margin-top:18px;text-align:center;color:var(--ink)}
-.ct-mail[hidden]{display:none}
-.ct-mail b{font:600 18px/1.3 var(--body);overflow-wrap:anywhere;user-select:all}
-.ct-mail p{display:flex;justify-content:center;gap:22px;margin-top:6px}
-.ct-mail :is(button,a){all:unset;cursor:pointer;padding:6px 0;font:600 16px/1.2 var(--body);color:#a3530c;text-decoration:underline;text-underline-offset:4px}
-.ct-mail :is(button,a):hover{color:var(--ink)}
-.ct-mail :is(button,a):focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+/* let's chat!: the form inside the hand-drawn frame */
+.ct-frame.open .ct-pic{display:none}
+.ct-card.wide{width:min(920px,max(760px,57vw),100%);grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:32px}
+.ct-frame.open .ct-border path{vector-effect:non-scaling-stroke;stroke-dasharray:none!important}
+.ct-form textarea{min-height:200px;overflow:hidden;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+.ct-form textarea.full{overflow-y:auto}
+.ct-form{position:relative;display:grid;padding:44px 40px 46px;color:var(--ink)}
+.ct-form[hidden]{display:none}
+.ct-form label{font:400 22px/1.2 var(--hand);color:#a3530c}
+.ct-form :is(input,textarea){width:100%;margin:5px 0 16px;padding:11px 14px;border:1.5px solid color-mix(in srgb,var(--orange) 60%,transparent);border-radius:6px 8px 5px 9px;background:#fff;color:var(--ink);font:400 17px/1.5 var(--body);resize:none;box-sizing:border-box}
+.ct-form :is(input,textarea):focus{outline:2px solid var(--orange);outline-offset:0;border-color:transparent}
+.ct-form .ct-trap{position:absolute;left:-9999px;width:1px}
+.ct-form button{justify-self:start;cursor:pointer;padding:9px 28px;border:2px solid var(--orange);border-radius:6px 9px 7px 10px;background:var(--orange);color:#fff;font:400 20px/1 var(--hand);transform:rotate(-1deg);transition:background .3s}
+.ct-form button:hover,.ct-form button:focus-visible{background:#a3530c;border-color:#a3530c}
+.ct-form button:disabled{opacity:.6;cursor:default}
+.ct-note{min-height:1.3em;margin:10px 0 0;font:500 15px/1.3 var(--body);color:#2f6b3a;overflow-wrap:anywhere}
+.ct-note.bad,.ct-note a{color:#a3200f}
 .ct-list{display:flex;flex-direction:column}
 .ct-btn:hover,.ct-btn:focus-visible{background:var(--orange);color:var(--sand);outline:none}
 .ct-frame{position:relative;min-height:260px}
 .ct-border{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .ct-pic{position:absolute;inset:12%;width:76%;height:76%}
-.ct-sign{display:grid;justify-items:center;gap:6px;font:400 clamp(40px,4vw,56px)/1 var(--hand);color:var(--orange);transform:rotate(-4deg)}
+.ct-seal{margin-top:-26px;margin-bottom:26px;width:clamp(110px,9vw,136px);aspect-ratio:1;overflow:visible;transform:rotate(-7deg)}
+.ct-seal g{color:#b3261a;filter:url(#sealInk)}
+.ct-seal rect{fill:currentColor;stroke:currentColor}
+.ct-seal rect + rect{fill:none;stroke:#f2e9d8}
+.ct-seal text{fill:#f2e9d8;font:400 25px var(--serif);text-anchor:middle;letter-spacing:.04em}
 @media (max-width:899px){.ct{padding-block:176px 60px}.ct .ct-dd{display:block}.d-press{left:10%;top:74px;width:56px}.d-map{right:9%;top:84px;width:104px}.d-tv{left:6%;bottom:26px;width:92px}.d-bird2{right:8%;bottom:34px;width:56px}}
-@media (max-width:720px){.ct-card{grid-template-columns:minmax(0,1fr)}.ct-frame{min-height:200px}}
+@media (max-width:720px){.ct-card,.ct-card.wide{grid-template-columns:minmax(0,1fr)}.ct-form{padding:42px 26px 44px}.ct-frame{min-height:200px}}
 @media (prefers-reduced-motion:reduce){.ct.drawn .drips path{animation:none}}
 

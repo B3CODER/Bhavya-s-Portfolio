@@ -8,6 +8,7 @@ import { gsap, reduce } from './env.js';
 import { lenis } from './scroll.js';
 import { ScrollTrigger } from './env.js';
 import { PROJECTS } from './work/projects.js';
+import { openProject } from './work/work.js';
 
 const IW = 1920, IH = 1080;
 const SCREEN = [[533, 384], [935, 383], [931, 719], [536, 721]]; // TL, TR, BR, BL of the tube in the photo
@@ -40,12 +41,17 @@ export function initRoom() {
   stage.appendChild(screen);
   const g = screen.getContext('2d');
   const st = { caret: true, power: reduce ? 1 : 0, line: reduce ? 1 : 0, snow: reduce ? 0 : 1, mode: 'intro' };
-  // the "about" channel: a photo and a short intro (`small`: the same, in shorter lines for phones).
+  // the "about" channel: a photo, a headline and a few short paragraphs (the last one is set in orange)
   const ABOUT = {
-    photo: '/img/photo.webp',
-    hi: "hi, I'm Bhavya",
-    lines: ['AI engineer in Surat, India.', 'I build AI agents, RAG and', 'voice assistants that run', 'in production.', '', 'Claude Certified Architect.', 'Open to AI engineer roles.'],
-    small: ['AI engineer in Surat.', 'I build AI agents, RAG', 'and voice assistants', 'that run in production.', '', 'Open to AI roles.'],
+    photo: '/img/me-sticker.webp',
+    title: ['I build. I break.', 'I build better.'],
+    text: [
+      "I'm an AI engineer who loves hard problems and doesn't quit on them.",
+      'I spot a problem, find the idea and turn it into something useful.',
+      'I build agents that act, assistants that listen and systems that find the right answer.',
+      'I learn fast, own my work and stay until it runs in the real world.',
+      "Got something difficult? Good. Let's build it.",
+    ],
   };
   const aboutImg = new Image(); aboutImg.src = ABOUT.photo; aboutImg.onload = () => { if (st.mode === 'about') draw(); };
   // black-and-white TV snow: a small noise canvas scaled up with hard pixels
@@ -57,7 +63,7 @@ export function initRoom() {
     ng.putImageData(nimg, 0, 0);
   }
 
-  // the screen only ever shows the intro; static plays over it when the TV turns on or is touched
+  // the screen shows the intro or the about channel; static plays over it when the TV turns on or is touched
   function draw() {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#0b0f10'; g.fillRect(0, 0, SW, SH);
@@ -76,12 +82,12 @@ export function initRoom() {
     const s = 58, x0 = 110, y0 = phone ? 90 : 120;
     PAL.forEach((c, k) => { g.fillStyle = c; g.fillRect(x0 + (k % 2) * (s + 8), y0 + Math.floor(k / 2) * (s + 8), s, s); });
     g.fillStyle = INK; g.font = `800 ${phone ? 158 : 128}px "Unbounded"`; g.fillText('Bhavya', 100, phone ? 385 : 430); g.fillText('Shah', 100, phone ? 538 : 560);
-    g.fillStyle = '#b5761a'; g.font = `italic ${phone ? 108 : 86}px "Instrument Serif"`; g.fillText('AI engineer, Surat', 106, phone ? 655 : 664);
-    g.fillStyle = '#3d4247'; g.font = `${phone ? '500 47px' : '400 36px'} "DM Sans"`;
-    g.fillText('RAG pipelines, tool-calling agents and', 108, 748);
-    g.fillText('real-time voice assistants in production.', 108, phone ? 804 : 796);
+    g.fillStyle = '#b5761a'; g.font = `italic ${phone ? 96 : 86}px "Instrument Serif"`; g.fillText('AI Engineer', 106, phone ? 640 : 648);
+    g.fillStyle = '#3d4247'; g.font = `${phone ? '500 46px' : '500 39px'} "DM Sans"`;
+    ['I turn ML and deep learning research into', 'real products: RAG systems, AI agents', 'and voice AI that deliver.']
+      .forEach((l, i) => g.fillText(l, 108, (phone ? 720 : 724) + i * (phone ? 57 : 52)));
     g.fillStyle = '#2f7f82'; g.font = `600 ${phone ? 42 : 30}px "JetBrains Mono"`;
-    g.fillText(`> scroll down to see my work${st.caret ? '_' : ' '}`, 108, 892);
+    g.fillText(`> scroll down to explore my work${st.caret ? '_' : ' '}`, 108, phone ? 905 : 896);
     }
     if (st.snow > 0) {
       noise();
@@ -99,25 +105,31 @@ export function initRoom() {
   }
   function drawAbout() {
     g.fillStyle = '#efe6d6'; g.fillRect(0, 0, SW, SH);
-    // the photo, in a white print frame, slightly tilted
-    g.save(); g.translate(300, 470); g.rotate(-0.04);
-    g.fillStyle = '#fbf7ef'; g.fillRect(-210, -300, 420, 560);
+    // the photo in the corner, as a round sticker
     if (aboutImg.complete && aboutImg.naturalWidth) {
-      const iw = aboutImg.naturalWidth, ih = aboutImg.naturalHeight, side = Math.min(iw, ih * 0.82);
-      g.drawImage(aboutImg, (iw - side) / 2, 0, side, side / 0.82, -185, -275, 370, 451);
-    } else { g.fillStyle = '#cbbfa8'; g.fillRect(-185, -275, 370, 451); }
-    g.fillStyle = '#2a1a10'; g.font = '400 38px "Patrick Hand"'; g.textAlign = 'center'; g.fillText('me, 2026', 0, 230); g.textAlign = 'left';
-    g.restore();
-    const phone = host.clientWidth < 700; // the TV is small there: larger type
-    g.fillStyle = '#2a1a10'; g.font = `800 ${phone ? 70 : 76}px "Unbounded"`;
-    const y = phone ? 250 : 230;
-    g.fillText(ABOUT.hi.split(',')[0] + ',', 566, y);
-    g.fillText(ABOUT.hi.split(', ')[1] || '', 566, y + 86);
-    g.fillStyle = '#4a3a2c'; g.font = phone ? '500 54px "DM Sans"' : '500 45px "DM Sans"';
-    (phone ? ABOUT.small : ABOUT.lines).forEach((l, i) => g.fillText(l, 570, y + (phone ? 178 : 168) + i * (phone ? 66 : 57)));
-    g.fillStyle = '#a3530c'; g.font = `600 ${phone ? 42 : 28}px "JetBrains Mono"`; g.fillText(phone ? '< tap to go back' : '< click to go back', 570, 892);
+      g.save(); g.translate(905, 172); g.rotate(0.05); g.imageSmoothingQuality = 'high';
+      g.drawImage(aboutImg, -154, -162, 308, 324); g.restore();
+    }
+    g.fillStyle = '#2a1a10'; g.font = '800 66px "Unbounded"';
+    ABOUT.title.forEach((l, i) => g.fillText(l, 78, 160 + i * 84));
+    const x = 80, w = 990, lh = 55;
+    let y = 386;
+    ABOUT.text.forEach((p, k) => {
+      const last = k === ABOUT.text.length - 1;
+      g.fillStyle = last ? '#a3530c' : '#4a3a2c'; g.font = `${last ? 700 : 500} 46px "DM Sans"`;
+      let line = '';
+      p.split(' ').forEach((word) => {
+        if (line && g.measureText(line + ' ' + word).width > w) { g.fillText(line, x, y); y += lh; line = word; } else line = line ? line + ' ' + word : word;
+      });
+      g.fillText(line, x, y); y += lh + 13;
+    });
+    g.fillStyle = '#8a735f'; g.font = '600 32px "JetBrains Mono"'; g.fillText(host.clientWidth < 700 ? '< tap to go back' : '< click to go back', 96, 955);
   }
-  function tvShow(mode) { st.mode = mode; if (reduce) draw(); else fuzz(); }
+  function tvShow(mode) {
+    st.mode = mode;
+    hit.setAttribute('aria-label', mode === 'about' ? `${[...ABOUT.title, ...ABOUT.text].join(' ')} Go back` : 'TV screen');
+    if (reduce) draw(); else fuzz();
+  }
   // "About" in the menu scrolls up here and plays it too
   document.querySelector('.nav a[href="#top"]:not(.brand)')?.addEventListener('click', () => tvShow('about'));
   // a short burst of static, then the intro clears back in
@@ -126,7 +138,7 @@ export function initRoom() {
     gsap.killTweensOf(st);
     // a little version of the turn-on: the picture pinches in, then opens up and down again
     gsap.timeline({ onUpdate: draw })
-      .set(st, { snow: 1 })
+      .set(st, { snow: 1, line: 1 })
       .to(st, { power: 0.55, duration: 0.14, ease: 'power2.in' }, 0)
       .to(st, { power: 1, duration: 0.6, ease: 'expo.out' }, 0.14)
       .to(st, { snow: 0, duration: 0.5, ease: 'power2.in' }, hold);
@@ -143,12 +155,13 @@ export function initRoom() {
   dial.addEventListener('click', fuzz);
   btn('knob', 'TV knob', 1007, 527, 34, 34).addEventListener('click', fuzz);
   btn('knob', 'TV knob', 1056, 527, 34, 34).addEventListener('click', fuzz);
-  btn('screen-hit', 'TV screen', 734, 550, 390, 320).addEventListener('click', () => (st.mode === 'about' ? tvShow('intro') : fuzz()));
+  const hit = btn('screen-hit', 'TV screen', 734, 550, 390, 320);
+  hit.addEventListener('click', () => (st.mode === 'about' ? tvShow('intro') : fuzz()));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.mode === 'about') tvShow('intro'); });
   // the five recoloured notebooks on the shelf (photo pixels: left, right, top; the shelf is at y 392)
   // the five project notebooks: separate layers over the empty slot in the photo (public/img/books/b1..b5),
   // placed and tilted exactly as the shadows baked into the photo. Hover: the book slides a little up out of the
-  // shelf. Click: scroll to the Work section.
+  // shelf. Click: jump to that project's page in the Projects section.
   const BOOKS = [
     { x: 1310, top: 170, w: 41, h: 222, lean: 0 }, { x: 1351, top: 166, w: 37, h: 226, lean: 1.5 },
     { x: 1388, top: 192, w: 39, h: 200, lean: 3 }, { x: 1427, top: 191, w: 41, h: 201, lean: 4 },
@@ -184,15 +197,15 @@ export function initRoom() {
     el.addEventListener('pointerenter', showP); el.addEventListener('focus', showP);
     el.addEventListener('pointerleave', () => ppop.classList.remove('on')); el.addEventListener('blur', () => ppop.classList.remove('on'));
     stage.appendChild(el);
-    el.addEventListener('click', () => jumpTo(document.getElementById('work')));
+    el.addEventListener('click', () => jumpTo(document.getElementById('work'), () => openProject(i)));
   });
 
   // jump straight to a section (no scrolling through the pinned sections in between): fade out, jump, fade in
   const veil = document.createElement('div'); veil.className = 'jump-veil'; document.body.appendChild(veil);
-  function jumpTo(el) {
+  function jumpTo(el, where) {
     if (!el) return;
     const go = () => {
-      const y = el.getBoundingClientRect().top + scrollY;
+      const y = where?.() ?? el.getBoundingClientRect().top + scrollY;
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
       ScrollTrigger.update();
     };
@@ -207,10 +220,10 @@ export function initRoom() {
   // Like a hand-drawn nav: hovering a book pulls it out a little, a pencil oval circles its title and a small
   // doodle with a note pops up in the empty shelf space above the stack. Click scrolls to that part of the page.
   const STACK = [
-    { k: 'about', to: 'stack', x: 1738, y: 291, w: 168, h: 25, r: 0.5, note: "that's me!", ink: '#2a1a10' },
-    { k: 'experience', to: 'exp', x: 1746, y: 316, w: 156, h: 24, r: -0.6, note: '', ink: '#f6ead6' },
-    { k: 'work', label: 'projects', to: 'work', x: 1730, y: 340, w: 176, h: 27, r: 0.3, note: '', ink: '#2a1a10' },
-    { k: 'connect', to: 'contact', x: 1736, y: 367, w: 162, h: 25, r: -0.3, note: '', ink: '#f1e9dc' },
+    { k: 'about', to: 'stack', x: 1727, y: 245, w: 182, h: 36, r: 0.5, note: "that's me!", ink: '#2a1a10' },
+    { k: 'experience', to: 'exp', x: 1734, y: 281, w: 172, h: 36, r: -0.6, note: '', ink: '#f6ead6' },
+    { k: 'work', label: 'projects', to: 'work', x: 1722, y: 317, w: 190, h: 38, r: 0.3, note: '', ink: '#2a1a10' },
+    { k: 'connect', to: 'contact', x: 1728, y: 355, w: 178, h: 37, r: -0.3, note: '', ink: '#f1e9dc' },
   ];
   const D = 'fill="none" stroke="#f1e9dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"';
   const DOODLE = {
@@ -223,14 +236,14 @@ export function initRoom() {
   const ppop = document.createElement('div'); ppop.className = 'shelf-pop book-pop'; ppop.setAttribute('aria-hidden', 'true');
   stage.appendChild(ppop);
   const PDOODLE = [
-    // phone watch: a camera looking down at a person on the phone, framed
-    `<path d="M10 14h34v18H10zM44 18l10-4v18l-10-4M20 32v10" ${D}/><path d="M54 30l26 22M50 34l22 44" ${D} stroke-width="1.4"/><circle cx="102" cy="58" r="10" ${D}/><path d="M86 96c0-18 6-26 16-26s16 8 16 26" ${D}/><path d="M115 50h6v14h-6z" ${D}/><g class="ic i1"><path d="M80 52v-12h12M118 40h12v12M130 88v10h-10M80 88v10h10" ${D}/></g>`,
-    // voice rag: a microphone, sound waves and a page
-    `<path d="M26 24c0-12 20-12 20 0v24c0 12-20 12-20 0z" ${D}/><path d="M18 46c0 24 36 24 36 0M36 64v16M26 80h20" ${D}/><g class="ic i1"><path d="M64 40c5 5 5 15 0 20M73 33c9 9 9 25 0 34" ${D}/></g><path d="M92 26h26l12 12v50H92zM118 26v12h12" ${D}/><path d="M100 52h22M100 62h22M100 72h14" ${D}/>`,
-    // skin cancer: a magnifier over a spot
-    `<circle cx="62" cy="48" r="32" ${D}/><path d="M86 72l30 28" ${D} stroke-width="4"/><path d="M50 46c4-12 22-12 26-2 4 12-6 20-16 18-8-2-12-8-10-16z" ${D}/><path d="M60 48h.1M67 52h.1" ${D} stroke-width="4"/><g class="ic i1"><path d="M112 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
     // call agent: a handset with arrows in and out
     `<path d="M24 30c6-8 14-6 18 2l4 8c2 6-6 8-6 12 4 10 12 18 22 22 4 0 6-8 12-6l8 4c8 4 10 12 2 18-30 18-78-30-60-60z" ${D}/><g class="ic i1"><path d="M120 16L92 44M92 28v16h16" ${D}/></g><g class="ic i2"><path d="M102 78l26-26M112 52h16v16" ${D}/></g>`,
+    // voice rag: a microphone, sound waves and a page
+    `<path d="M26 24c0-12 20-12 20 0v24c0 12-20 12-20 0z" ${D}/><path d="M18 46c0 24 36 24 36 0M36 64v16M26 80h20" ${D}/><g class="ic i1"><path d="M64 40c5 5 5 15 0 20M73 33c9 9 9 25 0 34" ${D}/></g><path d="M92 26h26l12 12v50H92zM118 26v12h12" ${D}/><path d="M100 52h22M100 62h22M100 72h14" ${D}/>`,
+    // phone watch: a camera looking down at a person on the phone, framed
+    `<path d="M10 14h34v18H10zM44 18l10-4v18l-10-4M20 32v10" ${D}/><path d="M54 30l26 22M50 34l22 44" ${D} stroke-width="1.4"/><circle cx="102" cy="58" r="10" ${D}/><path d="M86 96c0-18 6-26 16-26s16 8 16 26" ${D}/><path d="M115 50h6v14h-6z" ${D}/><g class="ic i1"><path d="M80 52v-12h12M118 40h12v12M130 88v10h-10M80 88v10h10" ${D}/></g>`,
+    // skin cancer: a magnifier over a spot
+    `<circle cx="62" cy="48" r="32" ${D}/><path d="M86 72l30 28" ${D} stroke-width="4"/><path d="M50 46c4-12 22-12 26-2 4 12-6 20-16 18-8-2-12-8-10-16z" ${D}/><path d="M60 48h.1M67 52h.1" ${D} stroke-width="4"/><g class="ic i1"><path d="M112 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
     // clustering: three groups of dots, circled
     `<path d="M14 40c0-22 40-26 44-4s-42 30-44 4zM76 30c4-20 44-18 44 6s-46 18-44-6zM46 86c2-20 46-22 50-2s-50 26-50 2z" ${D}/><path d="M28 36h.1M40 44h.1M42 30h.1M90 34h.1M104 28h.1M106 42h.1M60 84h.1M72 94h.1M80 80h.1" ${D} stroke-width="5"/><g class="ic i1"><path d="M122 70l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
   ];
@@ -486,7 +499,7 @@ export function initRoom() {
   new ResizeObserver(layout).observe(host); layout();
 
   let visible = true, lastBlink = 0, odd = false;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(host);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (!visible && st.mode === 'about') { st.mode = 'intro'; hit.setAttribute('aria-label', 'TV screen'); draw(); } }).observe(host);
   function tick(now) {
     requestAnimationFrame(tick);
     if (!visible) return;

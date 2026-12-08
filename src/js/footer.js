@@ -2,9 +2,11 @@
 // big hand-drawn frame on the right draws a matching doodle. Doodles around the card draw in on scroll.
 import { gsap, ScrollTrigger, reduce } from './env.js';
 
-// where "let's chat!" writes to (kept in two halves so that spam robots reading the page do not find it)
+// where the messages go (kept in two halves so that spam robots reading the page do not find it)
 const EMAIL = ['bhavya312003', 'gmail.com'].join('@');
-const SUBJECT = 'Hi Bhavya, I saw your portfolio';
+// The site has no server of its own: FormSubmit (formsubmit.co, free, no account) turns a sent form into an email. The very
+// first message only brings an "Activate" email; after that link is clicked, messages arrive.
+const SEND_TO = `https://formsubmit.co/ajax/${EMAIL}`;
 
 const P = 'fill="none" stroke="#d0731b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"';
 const PICS = {
@@ -40,26 +42,59 @@ export function initFooter() {
   });
   ct.querySelector('.ct-card').addEventListener('pointerleave', () => { rows.forEach((r) => r.classList.remove('on')); draw('idle'); });
 
-  // let's chat! Phones open the mail app. Computers (often without one) unfold the address: copy it, or write in Gmail.
-  const chat = document.getElementById('ctChat'), mail = document.getElementById('ctMail');
-  chat.href = `mailto:${EMAIL}?subject=${encodeURIComponent(SUBJECT)}`;
-  if (matchMedia('(hover:hover)').matches) {
-    chat.setAttribute('role', 'button');
-    chat.setAttribute('aria-expanded', 'false');
-    mail.innerHTML = `<b>${EMAIL}</b><p><button type="button">Copy</button><a href="https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${encodeURIComponent(SUBJECT)}" target="_blank" rel="noopener">Write in Gmail</a></p>`;
-    chat.addEventListener('click', (e) => {
-      e.preventDefault();
-      mail.hidden = !mail.hidden;
-      chat.setAttribute('aria-expanded', String(!mail.hidden));
-      if (!mail.hidden && !reduce) gsap.from(mail, { y: -10, opacity: 0, duration: 0.4, ease: 'power2.out' });
-      ScrollTrigger.refresh();
-    });
-    const copy = mail.querySelector('button');
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(EMAIL); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren(mail.querySelector('b')); copy.textContent = 'Press Ctrl+C'; }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
-    });
-  }
+  // let's chat! The hand-drawn frame becomes a small form: their email, their message, send.
+  const chat = document.getElementById('ctChat'), frame = document.getElementById('ctFrame'), form = document.getElementById('ctForm');
+  const note = form.querySelector('.ct-note'), send = form.querySelector('button');
+  chat.setAttribute('role', 'button');
+  chat.setAttribute('aria-expanded', 'false');
+  chat.addEventListener('click', (e) => {
+    e.preventDefault();
+    const open = form.hidden;
+    form.hidden = !open;
+    frame.classList.toggle('open', open);
+    chat.setAttribute('aria-expanded', String(open));
+    ct.querySelector('.ct-card').classList.toggle('wide', open);
+    ScrollTrigger.refresh();
+    if (!open) return;
+    grow();
+    if (!reduce) gsap.from(form, { y: 14, opacity: 0, duration: 0.5, ease: 'power2.out', clearProps: 'all' });
+    form.elements.email.focus({ preventScroll: true });
+    if (frame.getBoundingClientRect().bottom > innerHeight) frame.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  });
+  // the message box grows with the message; a very long one scrolls inside (the wheel moves the page until then)
+  const msg = form.elements.message;
+  const grow = () => {
+    msg.style.height = 'auto';
+    const full = msg.scrollHeight + 4, max = Math.max(200, Math.min(340, innerHeight * 0.4));
+    msg.style.height = `${Math.min(full, max)}px`;
+    msg.classList.toggle('full', full > max);
+    msg.toggleAttribute('data-lenis-prevent', full > max);
+  };
+  msg.addEventListener('input', grow);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (send.disabled) return;
+    const { email, message, _honey } = Object.fromEntries(new FormData(form));
+    if (!message.trim()) { form.elements.message.value = ''; form.reportValidity(); return; }
+    if (_honey) return; // only robots fill this in
+    send.disabled = true; send.textContent = 'sending…'; note.textContent = ''; note.classList.remove('bad');
+    try {
+      const r = await fetch(SEND_TO, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, message, _subject: 'New message from your portfolio', _template: 'box' }),
+        signal: AbortSignal.timeout?.(20000),
+      });
+      const d = await r.json();
+      if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
+      form.reset(); grow();
+      note.textContent = 'Sent! I will reply soon.';
+    } catch (err) {
+      console.warn('Message not sent:', err);
+      note.classList.add('bad');
+      note.innerHTML = `Not sent. Please email <a href="mailto:${EMAIL}">${EMAIL}</a>`;
+    }
+    send.disabled = false; send.textContent = 'send';
+  });
 
   if (reduce) return;
   // doodles and the frame draw themselves in as the section arrives
@@ -70,5 +105,9 @@ export function initFooter() {
     scrollTrigger: { trigger: ct, start: 'top 70%', onEnter: () => ct.classList.add('drawn') },
   });
   gsap.from(ct.querySelector('.ct-card'), { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: ct, start: 'top 70%' } });
+  // the seal is pressed on
+  const seal = ct.querySelector('.ct-seal');
+  gsap.fromTo(seal, { scale: 2.2, opacity: 0, rotate: -28 },
+    { scale: 1, opacity: 1, rotate: -7, duration: 0.45, ease: 'power4.in', scrollTrigger: { trigger: ct.querySelector('.ct-card'), start: 'bottom 92%' } });
   ScrollTrigger.refresh();
 }

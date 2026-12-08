@@ -9,16 +9,62 @@ import { scrollToY } from '../scroll.js';
 
 const VIEW = { w: 1440, h: 800 }; // the scene's visible size in design px (the design is drawn at 1440 x 800)
 
-// One entry per project. `label` replaces "Project brief"; `pts` are the points on the paper; `hard` and `won` go on the
+// One entry per project. `label` replaces "Project brief"; `pts` are the points on the paper (`{…}` is bold); `hard` and `won` go on the
 // small note (leave both out for no note); `img` is public/img/work/<id>.webp (960 x 640) with `cap` written under it.
 const P = [
     {
-      id: "phone", n: "phone watch", kind: "Computer vision", c: "#e8a25e", dk: "#9a4f10",
-      title: "Spotting phone use on CCTV",
+      id: "calls", n: "call agent", kind: "Inbound and outbound calls", c: "#ecc79a", dk: "#8a5a1e",
+      title: "AI customer service voice agent",
       pts: [
-        "YOLO26 finds every person in the live camera feed",
-        "SigLIP2 classifier spots phones in hand or on a call",
-        "Runs without a GPU and logs each event with a snapshot"
+        "Developed a {voice agent} that handles inbound and outbound customer calls",
+        "Integrated {Vobiz telephony}, {Sarvam AI} speech and an {LLM} for natural conversation",
+        "Centralised call management for the consulting team in {one dashboard}"
+      ],
+      hard: "Inbound and outbound calls", won: "One Sarvam voice agent for both",
+      stack: ["Vobiz", "Sarvam AI", "LLM"], cap: "the dashboard",
+      sketch: {
+        nodes: [
+          { x: 10, y: 50, w: 84, h: 54, t: "customer" },
+          { x: 132, y: 50, w: 68, h: 54, t: "vobiz" },
+          { x: 238, y: 50, w: 70, h: 54, t: "sarvam" },
+          { x: 342, y: 50, w: 52, h: 54, t: "LLM" },
+          { x: 222, y: 176, w: 102, h: 54, t: "dashboard" },
+          { x: 48, y: 176, w: 92, h: 54, t: "the team" }
+        ],
+        edges: [[94, 66, 130, 66], [132, 88, 96, 88], [200, 66, 236, 66], [238, 88, 202, 88], [308, 66, 340, 66], [342, 88, 310, 88], [273, 104, 273, 174], [140, 203, 220, 203]],
+        notes: [{ x: 48, y: 266, t: "calls in and calls out" }]
+      }
+    },
+    {
+      id: "voice", n: "voice rag", kind: "Voice assistant", c: "#ecb83e", dk: "#8a5f06",
+      title: "Conversational voice RAG assistant",
+      pts: [
+        "Developed a {conversational AI assistant} that lets users talk to their documents",
+        "Built an end-to-end {speech-to-text, RAG and text-to-speech} pipeline using Deepgram, Milvus and Gemini",
+        "Enabled {natural follow-up questions} with conversation memory and low-latency voice replies"
+      ],
+      hard: "Waiting for the full answer", won: "Speaking sentence by sentence",
+      stack: ["Voice AI", "RAG", "Deepgram"], cap: "asking a PDF",
+      sketch: {
+        nodes: [
+          { x: 14, y: 40, w: 84, h: 52, t: "your voice" },
+          { x: 144, y: 40, w: 96, h: 52, t: "to text" },
+          { o: 1, cx: 336, cy: 66, r: 46, t: "milvus" },
+          { x: 284, y: 170, w: 104, h: 52, t: "gemini" },
+          { x: 144, y: 170, w: 96, h: 52, t: "to speech" },
+          { x: 14, y: 170, w: 84, h: 52, t: "answer" }
+        ],
+        edges: [[98, 66, 142, 66], [240, 66, 288, 66], [336, 112, 336, 168], [284, 196, 242, 196], [144, 196, 100, 196]],
+        notes: [{ x: 18, y: 258, t: "remembers the last 5 turns" }]
+      }
+    },
+    {
+      id: "phone", n: "phone detect", kind: "Computer vision", c: "#e8a25e", dk: "#9a4f10",
+      title: "Real-time phone usage detection",
+      pts: [
+        "Developed a {computer vision system} that detects phone use in live CCTV",
+        "Combined {YOLO} person detection with a {SigLIP2} classifier focused on head and hands",
+        "Runs {without a GPU} and logs every event with a snapshot"
       ],
       hard: "Phones look tiny on CCTV", won: "Zooming in on head and hands",
       stack: ["YOLO", "SigLIP2", "OpenCV"], cap: "flagged on camera",
@@ -35,80 +81,34 @@ const P = [
       }
     },
     {
-      id: "voice", n: "voice rag", kind: "Voice assistant", c: "#ecb83e", dk: "#8a5f06",
-      title: "Voice-to-voice RAG assistant",
-      pts: [
-        "Deepgram turns live speech into text",
-        "Milvus finds the 5 best-matching document passages",
-        "Gemini writes the answer and Deepgram speaks it"
-      ],
-      hard: "Waiting for the full answer", won: "Speaking sentence by sentence",
-      stack: ["Deepgram", "Milvus", "Gemini"], cap: "asking a PDF",
-      sketch: {
-        nodes: [
-          { x: 14, y: 40, w: 84, h: 52, t: "your voice" },
-          { x: 144, y: 40, w: 96, h: 52, t: "to text" },
-          { o: 1, cx: 336, cy: 66, r: 46, t: "milvus" },
-          { x: 284, y: 170, w: 104, h: 52, t: "gemini" },
-          { x: 144, y: 170, w: 96, h: 52, t: "to speech" },
-          { x: 14, y: 170, w: 84, h: 52, t: "answer" }
-        ],
-        edges: [[98, 66, 142, 66], [240, 66, 288, 66], [336, 112, 336, 168], [284, 196, 242, 196], [144, 196, 100, 196]],
-        notes: [{ x: 18, y: 258, t: "remembers the last 5 turns" }]
-      }
-    },
-    {
       id: "skin", n: "skin cancer", label: "Contribution", kind: "Deep learning", c: "#f2ae9c", dk: "#b4523b",
-      title: "Skin cancer detection",
+      title: "Skin cancer detection system",
       pts: [
-        "Classifies skin lesion images with CNN models",
-        "Transfer learning: Inception, EfficientNet, DenseNet, ResNet",
-        "Flask web app with results and treatment information"
+        "Trained {CNN models} on augmented skin lesion images to detect and classify skin cancer",
+        "Applied {transfer learning} with EfficientNet, DenseNet, ResNet and Inception to separate similar-looking lesions",
+        "Used {web scraping} to collect medical information and show possible {treatments and next steps} for each result"
       ],
       hard: "Different lesions look alike", won: "Transfer learning with CNNs",
-      stack: ["CNN", "Transfer learning", "Flask"], cap: "the web app",
+      stack: ["CNN", "Transfer learning", "Web scraping"], cap: "the web app",
       sketch: {
         nodes: [
           { x: 14, y: 40, w: 84, h: 56, t: "image" },
           { x: 144, y: 40, w: 100, h: 56, t: "CNN models" },
           { x: 290, y: 40, w: 98, h: 56, t: "cancer type" },
-          { x: 290, y: 166, w: 98, h: 56, t: "web app" },
-          { x: 144, y: 166, w: 100, h: 56, t: "treatments" }
+          { x: 290, y: 166, w: 98, h: 56, t: "web scrape" },
+          { x: 144, y: 166, w: 100, h: 56, t: "next steps" }
         ],
         edges: [[98, 68, 142, 68], [244, 68, 288, 68], [339, 96, 339, 164], [290, 194, 246, 194]],
-        notes: [{ x: 18, y: 258, t: "upload, classify, learn more" }]
+        notes: [{ x: 18, y: 258, t: "detect, then what to do next" }]
       }
     },
     {
-      id: "calls", n: "call agent", kind: "Inbound and outbound calls", c: "#ecc79a", dk: "#8a5a1e",
-      title: "AI voice agent for customer service",
+      id: "cluster", n: "clustering", label: "Research", kind: "Machine learning · Feb 2023", c: "#ecb83e", dk: "#8a5f06",
+      title: "Comparative analysis of clustering algorithms",
       pts: [
-        "Vobiz connects inbound and outbound customer calls",
-        "Sarvam AI listens and speaks; an LLM decides the reply",
-        "The consulting team manages calls in one dashboard"
-      ],
-      hard: "Inbound and outbound calls", won: "One Sarvam voice agent for both",
-      stack: ["Vobiz", "Sarvam AI", "LLM voice"], cap: "the dashboard",
-      sketch: {
-        nodes: [
-          { x: 10, y: 50, w: 84, h: 54, t: "customer" },
-          { x: 132, y: 50, w: 68, h: 54, t: "vobiz" },
-          { x: 238, y: 50, w: 70, h: 54, t: "sarvam" },
-          { x: 342, y: 50, w: 52, h: 54, t: "LLM" },
-          { x: 222, y: 176, w: 102, h: 54, t: "dashboard" },
-          { x: 48, y: 176, w: 92, h: 54, t: "the team" }
-        ],
-        edges: [[94, 66, 130, 66], [132, 88, 96, 88], [200, 66, 236, 66], [238, 88, 202, 88], [308, 66, 340, 66], [342, 88, 310, 88], [273, 104, 273, 174], [140, 203, 220, 203]],
-        notes: [{ x: 48, y: 266, t: "calls in and calls out" }]
-      }
-    },
-    {
-      id: "cluster", n: "clustering", label: "Research", kind: "Comparative analysis · Feb 2023", c: "#ecb83e", dk: "#8a5f06",
-      title: "Hierarchical vs spectral clustering",
-      pts: [
-        "Compared both methods on small and large datasets",
-        "Scored with Silhouette, Davies-Bouldin and Adjusted Rand",
-        "Analysed the results to find the better method"
+        "Compared {hierarchical and spectral clustering} on small and large datasets",
+        "Evaluated both with {Silhouette, Davies-Bouldin and Adjusted Rand} scores",
+        "Analysed the results to identify the {better-performing method}"
       ],
       stack: ["Python", "scikit-learn", "SciPy"], cap: "two ways to group data",
       sketch: {
@@ -124,13 +124,13 @@ const P = [
     },
     {
       id: "pgmpy", n: "open source", label: "Open source", kind: "pgmpy, a Python library", c: "#ecc79a", dk: "#8a5a1e",
-      title: "Contributing to pgmpy",
+      title: "pgmpy open source contribution",
       pts: [
-        "pgmpy builds Bayesian networks: models of cause and chance",
-        "Added 4 example models for continuous data",
-        "Made get_cpds() clearer, with better errors"
+        "Contributed to a Python library for {Bayesian networks}",
+        "Added {example models} for continuous data",
+        "Improved the {get_cpds()} function with clearer behaviour and error messages"
       ],
-      stack: ["Python", "Bayesian nets", "Unit tests"], cap: "merged!",
+      stack: ["Python", "Bayesian networks", "Unit tests"], cap: "merged!",
       sketch: {
         nodes: [
           { x: 14, y: 40, w: 88, h: 56, t: "open issue" },
@@ -140,7 +140,7 @@ const P = [
           { x: 146, y: 166, w: 92, h: 56, t: "merged" }
         ],
         edges: [[102, 68, 144, 68], [238, 68, 284, 68], [337, 96, 337, 164], [286, 194, 240, 194]],
-        notes: [{ x: 18, y: 258, t: "2 pull requests merged" }]
+        notes: [{ x: 18, y: 258, t: "reviewed and merged" }]
       }
     }
   ];
@@ -219,7 +219,7 @@ const TOTAL = P.length;
     '<div class="ring" style="left:890px;top:430px"></div>',
     '<div class="pencil" style="left:812px;top:540px;transform:rotate(-52deg)"><i class="eraser"></i><i class="ferrule"></i><i class="body"></i><i class="tip"></i></div>'
   ];
-  const points = (p) => `<ul class="pts">${p.pts.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+  const points = (p) => `<ul class="pts">${p.pts.map((t) => `<li>${t.replace(/\{([^}]+)\}/g, "<b>$1</b>")}</li>`).join("")}</ul>`;
   const tags = (p) => `<div class="st">${p.stack.map((t) => `<span>${t}</span>`).join("")}</div>`;
   const noteText = (p) => `<p><b>Hard part</b>${p.hard}</p><p><b>What worked</b>${p.won}</p>`;
   const head = (p, k) => `<div class="bh"><span class="${p.label ? "lb" : ""}">${p.label || "Project brief"}</span><span>${pad(k + 1)} / ${pad(TOTAL)}</span></div>
@@ -359,12 +359,19 @@ const TOTAL = P.length;
       wait = away ? 0 : 0.28;
       gsap.ticker.add(step);
     }
+    // open at a page at once, without turning through the ones before it
+    function jump(i) {
+      gsap.ticker.remove(step);
+      pos = want = i; vel = wait = 0; moving = false;
+      unstrap(false);
+      place();
+    }
     const apply = () => { track.style.transform = `translate3d(${VIEW.w / 2 - 720}px,${VIEW.h / 2 - 400}px,0)`; };
     show(0, 0);
     lift(false);
     mark(0);
     apply();
-    return { refresh: apply, go, get i() { return cur; }, enter: prepare, away(out) { away = out; } };
+    return { refresh: apply, go, jump, get i() { return cur; }, enter: prepare, away(out) { away = out; } };
   }
 
   // phones: the piles, side by side on the desk; the camera pans between them
@@ -410,11 +417,19 @@ const TOTAL = P.length;
         arr = arrive(to.p);
       }, null, D - 0.35);
     }
+    function jump(i) {
+      if (tl) tl.progress(1);
+      cur = i;
+      Object.assign(cam, { cx: stops[i].cx, cy: stops[i].cy, s: 1 });
+      gsap.set(mk, { left: L.rx + i * L.rs });
+      mark(i);
+      apply();
+    }
     btns.forEach((b) => b.addEventListener("click", () => go(+b.dataset.k)));
     apply();
     mark(0);
     gsap.set(mk, { left: L.rx });
-    return { measure, layout, refresh: () => apply(), go, get i() {
+    return { measure, layout, refresh: () => apply(), go, jump, get i() {
       return cur;
     }, enter() {
       if (tl) tl.progress(1);
@@ -433,13 +448,20 @@ function listMarkup() {
     </article>`).join('')}</div>`;
 }
 
+// for the books on the hero shelf: opens project i and returns where to scroll the page to see it
+export let openProject = () => null;
+
 export function initWork() {
   const section = document.getElementById('work');
   const stage = document.getElementById('pdStage');
   const scene = document.getElementById('pdScene');
   if (!section || !stage || !scene) return;
   const phone = !matchMedia('(min-width: 900px)').matches;
-  if (reduce || (phone && !matchMedia('(min-height: 500px)').matches)) { scene.innerHTML = listMarkup(); return; }
+  if (reduce || (phone && !matchMedia('(min-height: 500px)').matches)) {
+    scene.innerHTML = listMarkup();
+    openProject = (i) => scene.querySelectorAll('.pd-item')[i].getBoundingClientRect().top + scrollY - 90;
+    return;
+  }
   section.classList.toggle('is-phone', phone);
 
   section.classList.add('is-desk');
@@ -472,6 +494,7 @@ export function initWork() {
     onUpdate(self) { const i = Math.round(self.progress * (N - 1)); api.go(i); },
     onToggle(self) { api.away?.(!self.isActive); }, // scrolled past: the book finishes turning quickly
   });
+  openProject = (i) => { api.jump(i); return st.start + (st.end - st.start) * (i / (N - 1)); };
   // the ruler scrolls the page to that project, so the scroll position and the desk stay in step
   scene.querySelectorAll('.ruler button').forEach((b) => b.addEventListener('click', () => {
     scrollToY(st.start + (st.end - st.start) * (+b.dataset.k / (N - 1)));
