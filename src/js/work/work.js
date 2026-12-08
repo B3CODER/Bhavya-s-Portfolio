@@ -267,15 +267,12 @@ const TOTAL = P.length;
   </div>`;
     const track = $(".d3-track", scene), pages = $(".pages", scene), leaf = $(".leaf", scene), cast = $(".cast", scene);
     const strap = $(".strap", scene);
-    let strapTl = null;
-    // the strap: its button pops open and it swings out, waits while the page turns, then swings back and snaps shut
-    function unstrap(open, turned) {
-      strapTl?.kill();
-      strapTl = gsap.timeline();
-      if (!open) strapTl.to(strap, { scale: 0.96, duration: 0.16, ease: "sine.out" });
-      strapTl.to(strap, { scale: 1, rotationY: 168, duration: open ? 0.3 : 0.75, ease: "sine.inOut" })
-        .to(strap, { rotationY: 0, duration: 0.8, ease: "sine.inOut" }, turned)
-        .to(strap, { scale: 0.97, duration: 0.12, ease: "sine.out" }).to(strap, { scale: 1, duration: 0.35, ease: "sine.inOut" });
+    // the strap swings out while pages are turning, and back when the book is at rest
+    let strapOut = false;
+    function unstrap(out) {
+      if (out === strapOut) return;
+      strapOut = out;
+      gsap.to(strap, { rotationY: out ? 168 : 0, duration: out ? 0.5 : 0.9, ease: "sine.inOut", overwrite: true });
     }
     // the turning page is paper, not a board: it is cut into narrow strips that each take a slightly different angle, so
     // it curls up from its outer edge, bows over the rings, and its edge falls last
@@ -290,18 +287,20 @@ const TOTAL = P.length;
       [...pg.children].forEach((el) => { if (el.offsetLeft - 26 < to && el.offsetLeft + el.offsetWidth + 26 > from) c.append(el.cloneNode(true)); });
       return c;
     };
-    // puts the page between spreads lo and hi on the leaf: its front is lo's right page, its back is hi's left page
-    let filled = "";
-    const fill = (lo, hi) => {
-      if (filled === `${lo}-${hi}`) return;
-      filled = `${lo}-${hi}`;
-      const parts = strips.map((s, k) => [piece(R[lo], 550 + k * SW, 550 + (k + 1) * SW), piece(L[hi], 550 - (k + 1) * SW, 550 - k * SW)]);
-      strips.forEach((s, k) => { s.f.replaceChildren(parts[k][0]); s.b.replaceChildren(parts[k][1]); });
+    // the page between spreads k and k + 1: its front is k's right page, its back is the next left page. Each is copied
+    // once (ahead of time, while the reader reads) and kept
+    const copies = [];
+    const copy = (k) => (copies[k] ??= strips.map((s, n) => [piece(R[k], 550 + n * SW, 550 + (n + 1) * SW), piece(L[k + 1], 550 - (n + 1) * SW, 550 - n * SW)]));
+    let filled = -1;
+    const fill = (k) => {
+      if (filled === k) return;
+      filled = k;
+      const c = copy(k);
+      strips.forEach((s, n) => { s.f.replaceChildren(c[n][0]); s.b.replaceChildren(c[n][1]); });
     };
-    // the next page is prepared while this one is being read, so that the turn starts without a hitch
-    const prepare = () => (window.requestIdleCallback || setTimeout)(() => { if (!busy && cur < P.length - 1) { if (arr?.isActive()) arr.then(prepare); else { fill(cur, cur + 1); bend(0, 1); lift(true); } } }); // lies on top, looking just like the page under it
+    const prepare = () => (window.requestIdleCallback || setTimeout)(() => { const k = P.findIndex((p, n) => n < P.length - 1 && !copies[n]); if (k >= 0) { copy(k); prepare(); } });
     const lift = (on) => { leaf.style.display = on ? "block" : "none"; leaf.style.visibility = cast.style.visibility = on ? "visible" : "hidden"; };
-    // t: 0 = lying on the right, 1 = lying on the left; dir: which way it is going (the air holds the edge back)
+    // t: 0 = lying on the right, 1 = lying on the left; dir: which way it is going, -1..1 (the air holds the edge back)
     function bend(t, dir) {
       const base = 180 * t, curl = 62 * Math.sin(2 * Math.PI * t) - dir * 24 * Math.sin(Math.PI * t);
       const ang = (s) => Math.min(180, Math.max(0, base + curl * (s - 0.38) * 1.5)) * Math.PI / 180;
@@ -323,39 +322,49 @@ const TOTAL = P.length;
       cast.style.opacity = Math.min(1, tipZ / 160).toFixed(3);
     }
     const L = $$(".pg.l", scene), R = $$(".pg.r", scene), mark = marker(scene);
-    let cur = 0, tl = null, arr = null;
     const show = (l, r) => { L.forEach((e, k) => e.classList.toggle("on", k === l)); R.forEach((e, k) => e.classList.toggle("on", k === r)); };
-    // one page turn at a time: if the reader scrolls on, the turn hurries up and the next one follows it
-    let busy = false, want = 0;
+    // where the book is open: 1.4 = the page between spreads 1 and 2 is 40% turned. It is pulled towards the spread the
+    // scroll asks for by a soft spring, so it can turn back half way, and runs through several pages when scrolled fast
+    let pos = 0, vel = 0, want = 0, cur = 0, moving = false, away = false, wait = 0, shown = "0";
+    function place() {
+      const k = Math.min(P.length - 2, Math.floor(pos)), t = pos - k;
+      const rest = t < 0.002 ? k : t > 0.998 ? k + 1 : -1;
+      const key = rest < 0 ? `${k}+` : `${rest}`;
+      if (rest < 0) { fill(k); bend(t, Math.max(-1, Math.min(1, vel / 0.7))); }
+      if (key !== shown) { shown = key; if (rest < 0) show(k, k + 1); else show(rest, rest); lift(rest < 0); }
+      const n = Math.round(pos);
+      if (n !== cur) { cur = n; mark(n); }
+    }
+    function step(time, ms) {
+      let dt = Math.min(0.05, ms / 1000);
+      if (wait > 0) { wait -= dt; return; } // the strap opens first
+      const pull = away ? 8 : 3.9;
+      for (; dt > 0; dt -= 0.008) {
+        const d = Math.min(0.008, dt);
+        vel += (pull * pull * (want - pos) - 2 * pull * vel) * d;
+        vel = Math.max(-7, Math.min(7, vel));
+        pos = Math.max(0, Math.min(P.length - 1, pos + vel * d));
+      }
+      const gap = Math.abs(want - pos);
+      if (gap < 0.07) unstrap(false);
+      if (gap < 0.0025 && Math.abs(vel) < 0.03) { pos = want; vel = 0; moving = false; gsap.ticker.remove(step); }
+      place();
+    }
     function go(i) {
+      if (i === want || i < 0 || i >= P.length) return;
       want = i;
-      if (busy) { if (i !== cur) gsap.to(tl, { timeScale: 2.2, duration: 0.3 }); return; }
-      if (i === cur || i < 0 || i >= P.length) return;
-      if (arr) arr.progress(1);
-      busy = true;
-      const fwd = i > cur, from = cur;
-      cur = i;
-      mark(i);
-      // the leaf carries the right page of the earlier spread on its front, and the left page of the later one on its back
-      const lo = fwd ? from : i, hi = fwd ? i : from;
-      show(lo, hi);
-      fill(lo, hi);
-      bend(fwd ? 0 : 1, fwd ? 1 : -1);
-      lift(true);
-      const open = gsap.getProperty(strap, "rotationY") > 90; // still open from the last turn
-      const t0 = open ? 0.12 : 0.45, D = 1.7;
-      unstrap(open, t0 + D - 0.2);
-      // the sketch waits, blank, until the page has nearly landed (drawing it during the turn makes the turn stutter)
-      arr = fwd ? arriveOn(R[i], t0 + D) : null;
-      tl = gsap.timeline({ onComplete() { show(i, i); lift(false); busy = false; if (want !== cur) go(want); else prepare(); } })
-        .fromTo(turn, { t: fwd ? 0 : 1 }, { t: fwd ? 1 : 0, duration: D, ease: "sine.inOut", onUpdate: () => bend(turn.t, fwd ? 1 : -1) }, t0);
+      unstrap(true);
+      if (moving) return;
+      moving = true;
+      wait = away ? 0 : 0.28;
+      gsap.ticker.add(step);
     }
     const apply = () => { track.style.transform = `translate3d(${VIEW.w / 2 - 720}px,${VIEW.h / 2 - 400}px,0)`; };
     show(0, 0);
     lift(false);
     mark(0);
     apply();
-    return { refresh: apply, go, get i() { return cur; }, enter() { if (!tl?.isActive()) arr = arriveOn(R[cur]); prepare(); } };
+    return { refresh: apply, go, get i() { return cur; }, enter: prepare, away(out) { away = out; } };
   }
 
   // phones: the piles, side by side on the desk; the camera pans between them
@@ -461,6 +470,7 @@ export function initWork() {
     trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (N - 1) * (phone ? 0.7 : 0.9), pin: true, invalidateOnRefresh: true,
     onEnter: () => { if (!entered) { entered = true; api.enter(); } },
     onUpdate(self) { const i = Math.round(self.progress * (N - 1)); api.go(i); },
+    onToggle(self) { api.away?.(!self.isActive); }, // scrolled past: the book finishes turning quickly
   });
   // the ruler scrolls the page to that project, so the scroll position and the desk stay in step
   scene.querySelectorAll('.ruler button').forEach((b) => b.addEventListener('click', () => {
