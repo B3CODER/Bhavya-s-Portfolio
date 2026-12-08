@@ -41,6 +41,11 @@ function initSectionLinks() {
   const mark = () => {
     // on the first page the shelf books already link the sections, so the corner links wait until the hero is left behind
     bar.classList.toggle('away', scrollY < hero.offsetHeight * 0.6);
+    // what is right under the header decides its colour on phones
+    const head = bar.closest('.nav');
+    const under = links.map((a) => a.hash).filter((h, i) => targets[i] && topOf(targets[i]) <= scrollY + 30).pop();
+    head.classList.toggle('bar', scrollY > hero.offsetHeight - 60);
+    head.classList.toggle('light', under === '#exp' || under === '#contact');
     const probe = scrollY + innerHeight * 0.4;
     let cur = 0;
     targets.forEach((t, i) => { if (t && topOf(t) <= probe) cur = i; });

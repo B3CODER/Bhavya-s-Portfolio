@@ -1,6 +1,6 @@
 // Tech stack section. Desktop: pinned scroll with a giant intro title that shrinks into the
 // heading, then one step per category (smooth colour cross-fade, title + pills swap).
-// Phones / reduced motion: a stacked list.
+// Phones: the same, with the categories as a row of numbers along the bottom. Reduced motion: a stacked list.
 import { gsap, ScrollTrigger, reduce } from '../env.js';
 import { scrollToY, lenis } from '../scroll.js';
 import { renderIcons } from '../icons.js';
@@ -11,7 +11,8 @@ const pad = (n) => String(n).padStart(2, '0');
 const N = STACK.length;
 const INTRO = 90; // scroll budget (% of viewport) for the intro title
 const TAIL = 0;
-const LEN = N * 110 + INTRO + TAIL; // more scroll per category = calmer
+const PHONE = !matchMedia('(min-width: 900px)').matches;
+const LEN = N * (PHONE ? 60 : 110) + INTRO + TAIL; // more scroll per category = calmer
 const introFrac = INTRO / LEN, tailFrac = TAIL / LEN;
 const catAt = (k) => introFrac + ((1 - introFrac - tailFrac) * k) / (N - 1);
 
@@ -20,7 +21,7 @@ export function initStack() {
     `<div class="scat" style="--c:${c.c};${c.f ? `--f:${c.f}` : ''}"><p>${c.l}</p><h3>${c.t}</h3>
       <div class="tl">${c.items.map(([n, i]) => `<span><i data-lucide="${i}"></i>${n}</span>`).join('')}</div></div>`).join('');
 
-  if (reduce || !matchMedia('(min-width: 900px)').matches) return;
+  if (reduce || (PHONE && !matchMedia('(min-height: 500px)').matches)) return;
   document.getElementById('stack').classList.add('is-stage');
 
   const stage = document.getElementById('stage');
@@ -39,6 +40,7 @@ export function initStack() {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = `<span>${pad(i + 1)}</span>${c.t}`;
+    b.setAttribute('aria-label', c.t);
     rail.appendChild(b);
     return b;
   });
@@ -101,7 +103,7 @@ export function initStack() {
   const st = ScrollTrigger.create({
     trigger: stage, start: 'top top', end: '+=' + LEN + '%', pin: true, scrub: true,
     snap: {
-      snapTo: (v) => { if (v > catAt(N - 1) + 0.004) return v; /* exit tail: never pull back */ let k = nearestIdx(v); if (Math.abs(k - settled) > 1) k = settled + Math.sign(k - settled); return snapPts[k]; },
+      snapTo: (v) => { if (v > catAt(N - 1) + 0.004) return v; /* exit tail: never pull back */ let k = nearestIdx(v); if (!PHONE && Math.abs(k - settled) > 1) k = settled + Math.sign(k - settled); return snapPts[k]; },
       duration: { min: 0.45, max: 1 }, delay: 0.12, ease: 'sine.inOut',
       onComplete: (self) => { settled = nearestIdx(self.progress); },
     },

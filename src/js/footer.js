@@ -2,6 +2,10 @@
 // big hand-drawn frame on the right draws a matching doodle. Doodles around the card draw in on scroll.
 import { gsap, ScrollTrigger, reduce } from './env.js';
 
+// where "let's chat!" writes to (kept in two halves so that spam robots reading the page do not find it)
+const EMAIL = ['bhavya312003', 'gmail.com'].join('@');
+const SUBJECT = 'Hi Bhavya, I saw your portfolio';
+
 const P = 'fill="none" stroke="#d0731b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"';
 const PICS = {
   idle: `<path d="M60 120c10 14 70 14 80 0" ${P}/><circle cx="72" cy="78" r="4" ${P}/><circle cx="128" cy="78" r="4" ${P}/><path d="M40 40c20-16 100-16 120 0" ${P}/>`,
@@ -35,6 +39,27 @@ export function initFooter() {
     a.addEventListener('focus', on);
   });
   ct.querySelector('.ct-card').addEventListener('pointerleave', () => { rows.forEach((r) => r.classList.remove('on')); draw('idle'); });
+
+  // let's chat! Phones open the mail app. Computers (often without one) unfold the address: copy it, or write in Gmail.
+  const chat = document.getElementById('ctChat'), mail = document.getElementById('ctMail');
+  chat.href = `mailto:${EMAIL}?subject=${encodeURIComponent(SUBJECT)}`;
+  if (matchMedia('(hover:hover)').matches) {
+    chat.setAttribute('role', 'button');
+    chat.setAttribute('aria-expanded', 'false');
+    mail.innerHTML = `<b>${EMAIL}</b><p><button type="button">Copy</button><a href="https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${encodeURIComponent(SUBJECT)}" target="_blank" rel="noopener">Write in Gmail</a></p>`;
+    chat.addEventListener('click', (e) => {
+      e.preventDefault();
+      mail.hidden = !mail.hidden;
+      chat.setAttribute('aria-expanded', String(!mail.hidden));
+      if (!mail.hidden && !reduce) gsap.from(mail, { y: -10, opacity: 0, duration: 0.4, ease: 'power2.out' });
+      ScrollTrigger.refresh();
+    });
+    const copy = mail.querySelector('button');
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(EMAIL); copy.textContent = 'Copied'; } catch { getSelection().selectAllChildren(mail.querySelector('b')); copy.textContent = 'Press Ctrl+C'; }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
+    });
+  }
 
   if (reduce) return;
   // doodles and the frame draw themselves in as the section arrives

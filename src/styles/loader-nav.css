@@ -34,3 +34,16 @@
   .nav-links a::before{display:none}
 }
 @media (max-width:380px){ .nav-links{gap:9px} .nav-links a{font-size:9.5px} }
+
+/* phones and tablets: the page scrolls under the header, so once the hero is left it becomes a solid bar in the
+   colour of the section under it (.bar / .light are set in src/js/scroll.js) */
+@media (max-width:899px){
+  .nav{padding-top:calc(10px + env(safe-area-inset-top, 0px));padding-bottom:10px;transition:background-color .3s}
+  .nav.bar{mix-blend-mode:normal;background:#2a1a10;box-shadow:0 1px 0 rgba(255,240,215,.1),0 6px 16px -8px rgba(0,0,0,.45)}
+  .nav.bar.light{background:#e4d5bb;box-shadow:0 1px 0 rgba(42,26,16,.18),0 6px 16px -10px rgba(42,26,16,.4)}
+  .nav.bar.light .in{filter:invert(1)}
+  .brand svg{width:34px;height:34px}
+  .nav-links a{padding:15px 0;opacity:.75}
+  .nav-links a::after{bottom:9px}
+}
+@media (max-width:400px){ .brand{gap:8px} .brand span{font-size:12px} }

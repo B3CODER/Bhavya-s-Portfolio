@@ -62,3 +62,25 @@
 .scat .tl{display:flex;flex-wrap:wrap;gap:8px}
 .scat .tl span{display:inline-flex;gap:8px;align-items:center;border:1.5px solid currentColor;border-radius:999px;padding:8px 13px;font:600 14px var(--body)}
 .scat .tl svg{width:17px;height:17px}
+@media (max-width:899px){.scat{padding:14px 0}}
+
+/* phones: the same stage; the rail becomes a row of numbers along the bottom */
+@media (max-width:899px){
+  .stage{height:100svh;min-height:0;--bns:84px}
+  .stage-in{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:16px;padding:76px 22px calc(20px + env(safe-area-inset-bottom,0px))}
+  .main{grid-row:1}
+  .main-body{padding-right:0;gap:22px}
+  .ttl{font-size:clamp(34px,10.5vw,72px)}
+  .sub{font-size:11px;letter-spacing:.14em}
+  .tools{gap:14px 12px}
+  .tool span{font-size:18px}
+  .bignum{right:22px;top:80px}
+  .intro-title{left:22px;font-size:17.5vw}
+  .intro-hint{left:22px}
+  .rail{grid-row:2;display:flex;justify-content:space-between;padding:0;border-top:2px solid rgba(243,233,218,.18)}
+  .rail::before,.rail .dot{display:none}
+  .rail button{padding:14px 0 12px;font-size:0;min-width:34px;justify-content:center}
+  .rail button span{font-size:13px;opacity:1}
+  .rail button.on{transform:none;box-shadow:0 -2px 0 currentColor}
+}
+@media (max-width:899px){.stage::before{background:url(/img/wood-tile.webp) 0 0/1440px 800px}}

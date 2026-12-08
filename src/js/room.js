@@ -40,11 +40,12 @@ export function initRoom() {
   stage.appendChild(screen);
   const g = screen.getContext('2d');
   const st = { caret: true, power: reduce ? 1 : 0, line: reduce ? 1 : 0, snow: reduce ? 0 : 1, mode: 'intro' };
-  // the "about" channel: a photo and a short intro. PLACEHOLDER copy — replace ABOUT text and the photo later.
+  // the "about" channel: a photo and a short intro (`small`: the same, in shorter lines for phones).
   const ABOUT = {
     photo: '/img/photo.webp',
     hi: "hi, I'm Bhavya",
-    lines: ['I turn real business problems into AI', 'products: agents, RAG and voice', 'assistants that run in production.', '', 'Based in Surat, India. Open to', 'AI engineer roles.'],
+    lines: ['AI engineer in Surat, India.', 'I build AI agents, RAG and', 'voice assistants that run', 'in production.', '', 'Claude Certified Architect.', 'Open to AI engineer roles.'],
+    small: ['AI engineer in Surat.', 'I build AI agents, RAG', 'and voice assistants', 'that run in production.', '', 'Open to AI roles.'],
   };
   const aboutImg = new Image(); aboutImg.src = ABOUT.photo; aboutImg.onload = () => { if (st.mode === 'about') draw(); };
   // black-and-white TV snow: a small noise canvas scaled up with hard pixels
@@ -71,14 +72,15 @@ export function initRoom() {
     g.translate(0, SH / 2); g.scale(1, Math.max(0.004, st.power)); g.translate(0, -SH / 2); // CRT power-on squeeze
     if (st.mode === 'about') drawAbout(); else {
     g.fillStyle = '#e9efe9'; g.fillRect(0, 0, SW, SH);
-    const s = 58, x0 = 110, y0 = 120;
+    const phone = host.clientWidth < 700; // the TV is small there: larger type
+    const s = 58, x0 = 110, y0 = phone ? 90 : 120;
     PAL.forEach((c, k) => { g.fillStyle = c; g.fillRect(x0 + (k % 2) * (s + 8), y0 + Math.floor(k / 2) * (s + 8), s, s); });
-    g.fillStyle = INK; g.font = '800 128px "Unbounded"'; g.fillText('Bhavya', 100, 430); g.fillText('Shah', 100, 560);
-    g.fillStyle = '#b5761a'; g.font = 'italic 86px "Instrument Serif"'; g.fillText('AI engineer, Surat', 106, 664);
-    g.fillStyle = '#3d4247'; g.font = '400 36px "DM Sans"';
+    g.fillStyle = INK; g.font = `800 ${phone ? 158 : 128}px "Unbounded"`; g.fillText('Bhavya', 100, phone ? 385 : 430); g.fillText('Shah', 100, phone ? 538 : 560);
+    g.fillStyle = '#b5761a'; g.font = `italic ${phone ? 108 : 86}px "Instrument Serif"`; g.fillText('AI engineer, Surat', 106, phone ? 655 : 664);
+    g.fillStyle = '#3d4247'; g.font = `${phone ? '500 47px' : '400 36px'} "DM Sans"`;
     g.fillText('RAG pipelines, tool-calling agents and', 108, 748);
-    g.fillText('real-time voice assistants in production.', 108, 796);
-    g.fillStyle = '#2f7f82'; g.font = '600 30px "JetBrains Mono"';
+    g.fillText('real-time voice assistants in production.', 108, phone ? 804 : 796);
+    g.fillStyle = '#2f7f82'; g.font = `600 ${phone ? 42 : 30}px "JetBrains Mono"`;
     g.fillText(`> scroll down to see my work${st.caret ? '_' : ' '}`, 108, 892);
     }
     if (st.snow > 0) {
@@ -106,14 +108,18 @@ export function initRoom() {
     } else { g.fillStyle = '#cbbfa8'; g.fillRect(-185, -275, 370, 451); }
     g.fillStyle = '#2a1a10'; g.font = '400 38px "Patrick Hand"'; g.textAlign = 'center'; g.fillText('me, 2026', 0, 230); g.textAlign = 'left';
     g.restore();
-    g.fillStyle = '#d0731b'; g.font = '600 28px "JetBrains Mono"'; g.fillText('ABOUT', 570, 210);
-    g.fillStyle = '#2a1a10'; g.font = '800 76px "Unbounded"'; g.fillText(ABOUT.hi.split(',')[0] + ',', 566, 300);
-    g.fillText(ABOUT.hi.split(', ')[1] || '', 566, 386);
-    g.fillStyle = '#4a3a2c'; g.font = '400 36px "DM Sans"';
-    ABOUT.lines.forEach((l, i) => g.fillText(l, 570, 470 + i * 50));
-    g.fillStyle = '#d0731b'; g.font = '600 26px "JetBrains Mono"'; g.fillText('click the screen · back', 570, 880);
+    const phone = host.clientWidth < 700; // the TV is small there: larger type
+    g.fillStyle = '#2a1a10'; g.font = `800 ${phone ? 70 : 76}px "Unbounded"`;
+    const y = phone ? 250 : 230;
+    g.fillText(ABOUT.hi.split(',')[0] + ',', 566, y);
+    g.fillText(ABOUT.hi.split(', ')[1] || '', 566, y + 86);
+    g.fillStyle = '#4a3a2c'; g.font = phone ? '500 54px "DM Sans"' : '500 45px "DM Sans"';
+    (phone ? ABOUT.small : ABOUT.lines).forEach((l, i) => g.fillText(l, 570, y + (phone ? 178 : 168) + i * (phone ? 66 : 57)));
+    g.fillStyle = '#a3530c'; g.font = `600 ${phone ? 42 : 28}px "JetBrains Mono"`; g.fillText(phone ? '< tap to go back' : '< click to go back', 570, 892);
   }
-  function tvShow(mode) { st.mode = mode; fuzz(); }
+  function tvShow(mode) { st.mode = mode; if (reduce) draw(); else fuzz(); }
+  // "About" in the menu scrolls up here and plays it too
+  document.querySelector('.nav a[href="#top"]:not(.brand)')?.addEventListener('click', () => tvShow('about'));
   // a short burst of static, then the intro clears back in
   function fuzz(hold = 0.35) {
     if (reduce) return;
@@ -150,6 +156,15 @@ export function initRoom() {
   ];
   BOOKS.forEach((bk, i) => {
     const p = PROJECTS[i];
+    if (!p) { // more notebooks than projects: the spare one is just part of the shelf
+      const spare = document.createElement('div');
+      spare.className = 'room-book'; spare.setAttribute('aria-hidden', 'true');
+      Object.assign(spare.style, { left: bk.x + 'px', top: bk.top + 'px', width: bk.w + 'px', height: bk.h + 'px', pointerEvents: 'none' });
+      spare.style.setProperty('--lean', bk.lean + 'deg');
+      spare.innerHTML = `<img src="/img/books/b${i + 1}.webp" alt="" draggable="false">`;
+      stage.appendChild(spare);
+      return;
+    }
     const el = document.createElement('button');
     el.type = 'button'; el.className = 'room-book';
     el.setAttribute('aria-label', `${p.n}, ${p.c}: see it in my work`);
@@ -204,20 +219,20 @@ export function initRoom() {
     work: `<path d="M58 2l-1 21M66 2l1 21" ${D}/><path d="M40 23c15-2 30-1 45 0l1 47c-15 2-30 2-45 1z" ${D}/><circle cx="62" cy="48" r="12" ${D}/><path d="M51 41l4-7 3 5 4-7 3 6 4-6 2 6" ${D}/><path d="M57 46h.1M67 46h.1" ${D} stroke-width="4"/><path d="M56 52c3 4 9 4 12 0" ${D}/><path d="M33 22l-7-5M36 15l-3-8M42 13l1-7" ${D}/><path d="M94 46l15 7-7 2 5 8-4 2-4-8-5 5z" ${D}/>`,
     connect: `<g class="ic i0"><circle cx="22" cy="76" r="12" ${D}/><path d="M11 68l3-8 4 5 4-7 3 6 4-6 2 8" ${D}/><path d="M18 74h.1M27 74h.1" ${D} stroke-width="4"/><path d="M17 81c3 3 7 3 10 0" ${D}/></g><g class="ic i1"><circle cx="58" cy="80" r="10" ${D}/><path d="M55 89v-4c-3 1-5-1-6-3M61 89v-4c1-2 3-4 3-7 0-2-1-3-2-3 0-2 0-3-1-4-1 0-2 1-3 2h-4c-1-1-2-2-3-2-1 1-1 2-1 4-1 0-2 1-2 3 0 3 2 5 3 7" ${D} stroke-width="2"/></g><g class="ic i2"><path d="M50 48l16 16M66 48L50 64" ${D}/></g><g class="ic i3"><path d="M51 20v12M51 14v.1M57 32V20M57 24c2-5 9-5 9 1v7" ${D}/></g><g class="plane"><path d="M84 46l34-14-11 27-6-10z" ${D}/><path d="M101 49l17-17" ${D}/><path d="M84 46c-8 4-12 12-8 20" ${D} class="trail"/></g>`,
   };
-  // project doodles (same order as the shelf books), small chalk scenes: barsiq ai, custama, assure ai, guidy, port vision
+  // project doodles (same order as the shelf books), small chalk scenes
   const ppop = document.createElement('div'); ppop.className = 'shelf-pop book-pop'; ppop.setAttribute('aria-hidden', 'true');
   stage.appendChild(ppop);
   const PDOODLE = [
-    // barsiq ai: a little robot kicking a football, tool bubbles around it
-    `<rect x="22" y="34" width="30" height="26" rx="6" ${D}/><path d="M37 34v-8M37 24h.1" ${D}/><path d="M31 46h.1M43 46h.1" ${D} stroke-width="4"/><path d="M31 53h12" ${D}/><path d="M27 60l-3 22M47 60l8 18" ${D}/><circle cx="74" cy="84" r="12" ${D}/><path d="M74 76l6 5-2 7h-8l-2-7z" ${D}/><path d="M60 80l-6-3M60 88l-6 2" ${D}/><g class="ic i1"><rect x="78" y="14" width="46" height="16" rx="8" ${D}/><path d="M86 22h30" ${D}/></g><g class="ic i2"><rect x="92" y="38" width="38" height="16" rx="8" ${D}/><path d="M100 46h22" ${D}/></g><g class="ic i3"><path d="M100 64l10 10M106 60c4-2 9 3 7 7l-4 1-4-4z" ${D}/></g>`,
-    // custama: a pile of web pages flowing into a magnifier that finds the answer
-    `<path d="M10 34h32v40H10zM16 28h32v40" ${D}/><path d="M16 44h18M16 52h20M16 60h14" ${D}/><path d="M52 50c8-8 16-8 22 0" ${D}/><path d="M70 46l4 4-5 3" ${D}/><circle cx="96" cy="50" r="17" ${D}/><path d="M108 62l16 16" ${D}/><path d="M88 50l6 6 10-12" ${D}/><g class="ic i1"><path d="M80 16l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g><path d="M58 90h20M62 96h12" ${D}/>`,
-    // assure ai: case files go in, a stamped report comes out
-    `<path d="M10 40h26l6 6h22v40H10z" ${D}/><path d="M18 56h30M18 66h24" ${D}/><path d="M70 62h14m-5-5l5 5-5 5" ${D}/><path d="M92 26h32v62H92z" ${D}/><path d="M98 38h20M98 46h20M98 54h14" ${D}/><g class="ic i1"><circle cx="110" cy="74" r="9" ${D}/><path d="M105 74l4 4 6-7" ${D}/></g><g class="ic i2"><path d="M40 18l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
-    // guidy: a friendly guide speaking (speech bubble with waves) to a small person
-    `<path d="M14 18h70c6 0 10 4 10 10v26c0 6-4 10-10 10H44l-14 12 2-12h-18c-6 0-10-4-10-10V28c0-6 4-10 10-10z" ${D}/><path d="M26 40v6M36 34v18M46 30v26M56 36v14M66 32v22M76 38v10" ${D}/><circle cx="114" cy="62" r="9" ${D}/><path d="M114 71v18M104 80h20M114 89l-7 12M114 89l7 12" ${D}/><g class="ic i1"><path d="M100 30c6 4 6 12 0 16M108 24c10 8 10 22 0 30" ${D}/></g>`,
-    // port vision: a truck with a container passing a camera that frames its plate
-    `<path d="M8 50h56v30H8z" ${D}/><path d="M16 50v30M28 50v30M40 50v30M52 50v30" ${D} stroke-width="1.6"/><path d="M64 60h18l10 10v10H64z" ${D}/><circle cx="22" cy="84" r="6" ${D}/><circle cx="78" cy="84" r="6" ${D}/><path d="M68 72h12" ${D}/><path d="M108 18h22v14h-22zM112 32l-4 8" ${D}/><path d="M108 26l-24 34M108 26l-6 40" ${D} stroke-width="1.4"/><g class="ic i1"><path d="M60 66v-4h4M86 66v-4h-4M60 76v4h4M86 76v4h-4" ${D}/></g>`,
+    // phone watch: a camera looking down at a person on the phone, framed
+    `<path d="M10 14h34v18H10zM44 18l10-4v18l-10-4M20 32v10" ${D}/><path d="M54 30l26 22M50 34l22 44" ${D} stroke-width="1.4"/><circle cx="102" cy="58" r="10" ${D}/><path d="M86 96c0-18 6-26 16-26s16 8 16 26" ${D}/><path d="M115 50h6v14h-6z" ${D}/><g class="ic i1"><path d="M80 52v-12h12M118 40h12v12M130 88v10h-10M80 88v10h10" ${D}/></g>`,
+    // voice rag: a microphone, sound waves and a page
+    `<path d="M26 24c0-12 20-12 20 0v24c0 12-20 12-20 0z" ${D}/><path d="M18 46c0 24 36 24 36 0M36 64v16M26 80h20" ${D}/><g class="ic i1"><path d="M64 40c5 5 5 15 0 20M73 33c9 9 9 25 0 34" ${D}/></g><path d="M92 26h26l12 12v50H92zM118 26v12h12" ${D}/><path d="M100 52h22M100 62h22M100 72h14" ${D}/>`,
+    // skin cancer: a magnifier over a spot
+    `<circle cx="62" cy="48" r="32" ${D}/><path d="M86 72l30 28" ${D} stroke-width="4"/><path d="M50 46c4-12 22-12 26-2 4 12-6 20-16 18-8-2-12-8-10-16z" ${D}/><path d="M60 48h.1M67 52h.1" ${D} stroke-width="4"/><g class="ic i1"><path d="M112 20l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
+    // call agent: a handset with arrows in and out
+    `<path d="M24 30c6-8 14-6 18 2l4 8c2 6-6 8-6 12 4 10 12 18 22 22 4 0 6-8 12-6l8 4c8 4 10 12 2 18-30 18-78-30-60-60z" ${D}/><g class="ic i1"><path d="M120 16L92 44M92 28v16h16" ${D}/></g><g class="ic i2"><path d="M102 78l26-26M112 52h16v16" ${D}/></g>`,
+    // clustering: three groups of dots, circled
+    `<path d="M14 40c0-22 40-26 44-4s-42 30-44 4zM76 30c4-20 44-18 44 6s-46 18-44-6zM46 86c2-20 46-22 50-2s-50 26-50 2z" ${D}/><path d="M28 36h.1M40 44h.1M42 30h.1M90 34h.1M104 28h.1M106 42h.1M60 84h.1M72 94h.1M80 80h.1" ${D} stroke-width="5"/><g class="ic i1"><path d="M122 70l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" ${D}/></g>`,
   ];
   const pop = document.createElement('div'); pop.className = 'shelf-pop'; pop.setAttribute('aria-hidden', 'true');
   stage.appendChild(pop);
