@@ -4,7 +4,6 @@
 // and closes the strap again.
 // Phones: the same binder, the whole book scaled to the screen width. Reduced motion (and a phone on its side): the papers as a simple stack.
 import { gsap, ScrollTrigger, reduce } from '../env.js';
-import { scrollToY } from '../scroll.js';
 
 const VIEW = { w: 1440, h: 800 }; // the scene's visible size in design px (the design is drawn at 1440 x 800)
 
@@ -191,30 +190,11 @@ const TOTAL = P.length;
     s.notes.forEach((n) => out.push(`<g class="note"><text class="n" x="${n.x}" y="${n.y}">${n.t}</text></g>`));
     return `<svg class="sk ${cls}" viewBox="0 0 400 290" aria-hidden="true"><g filter="url(#wob)">${out.join("")}</g></svg>`;
   }
-  function drawSketch(gsap2, svg, { dur = 1.6, delay = 0 } = {}) {
-    const tl = gsap2.timeline({ delay });
-    const nodes = svg.querySelectorAll(".node"), edges = svg.querySelectorAll(".edge"), notes = svg.querySelectorAll(".note");
-    gsap2.set(svg.querySelectorAll(".ln"), { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap2.set(svg.querySelectorAll("text"), { opacity: 0 });
-    const step = dur / (nodes.length + edges.length * 0.5 + 1);
-    nodes.forEach((g, k) => {
-      tl.to(g.querySelectorAll(".ln"), { strokeDashoffset: 0, duration: step * 1.1, ease: "power1.inOut", stagger: step * 0.25 }, k * step);
-      tl.to(g.querySelector("text"), { opacity: 1, duration: 0.25 }, k * step + step * 0.7);
-    });
-    edges.forEach((g, k) => tl.to(g.querySelectorAll(".ln"), { strokeDashoffset: 0, duration: step * 0.7, ease: "power1.out", stagger: step * 0.5 }, step * (1 + k * 0.55)));
-    tl.to(svg.querySelectorAll(".note text"), { opacity: 1, duration: 0.4 }, ">-0.1");
-    return tl;
-  }
-
-
   const PROPS = [
     '<div class="pencil" style="left:812px;top:560px;transform:rotate(-58deg)"><i class="eraser"></i><i class="ferrule"></i><i class="body"></i><i class="tip"></i></div>',
-    '<div class="ring" style="left:890px;top:420px"></div>',
-    '<svg class="clips" style="left:904px;top:470px" viewBox="0 0 120 70"><g fill="none" stroke="#c9c9c4" stroke-width="3.2" stroke-linecap="round"><path d="M10 40 L70 12 a10 10 0 0 1 9 18 L27 54 a6 6 0 0 1 -5 -11 L66 23"/><path d="M40 62 L104 50 a10 10 0 0 0 -4 -20 L44 41 a6 6 0 0 0 2 12 L94 43" stroke="#a9b8c6"/></g></svg>',
     '<div class="eraser2" style="left:922px;top:470px;transform:rotate(24deg)"></div>',
     '<div class="pen" style="left:800px;top:560px;transform:rotate(-64deg)"></div>',
-    '<div class="ring" style="left:890px;top:430px"></div>',
-    '<div class="pencil" style="left:812px;top:540px;transform:rotate(-52deg)"><i class="eraser"></i><i class="ferrule"></i><i class="body"></i><i class="tip"></i></div>'
+    '<div class="ring" style="left:890px;top:430px"></div>'
   ];
   const points = (p) => `<ul class="pts">${p.pts.map((t) => `<li>${t.replace(/\{([^}]+)\}/g, "<b>$1</b>")}</li>`).join("")}</ul>`;
   const tags = (p) => `<div class="st">${p.stack.map((t) => `<span>${t}</span>`).join("")}</div>`;
@@ -223,9 +203,7 @@ const TOTAL = P.length;
   <h3>${p.title}</h3><p class="kd">${p.kind}</p>`;
 
   const heading = '<div class="d3-head"><h2>Projects</h2><p><span data-k></span><b data-n></b></p></div>';
-  const ruler = (x, gap) => `<nav class="ruler">${P.map((p, k) => `<button data-k="${k}" style="left:${x + k * gap}px" aria-label="${p.n}"><small>${pad(k + 1)}</small>${p.n}</button>`).join("")}<i class="mk"></i></nav>`;
   const marker = (scene) => (i) => {
-    $$(".ruler button", scene).forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
     $("[data-k]", $(".d3-head", scene)).textContent = `${pad(i + 1)} / ${pad(TOTAL)}`;
     $("[data-n]", scene).textContent = P[i].n;
   };
@@ -247,7 +225,7 @@ const TOTAL = P.length;
         <img class="rings" src="/img/binder-rings.webp" alt="" width="140" height="672" draggable="false">
         <div class="strap"><img src="/img/strap.webp" alt="" width="140" height="84" draggable="false"><img class="bk" src="/img/strap-back.webp" alt="" width="140" height="84" draggable="false"></div>
       </div>
-      ${PROPS[0]}${PROPS[3]}${PROPS[4]}${PROPS[5]}
+      ${PROPS.join("")}
     </div>
     <div class="d3-light"></div>${heading}
   </div>`;
@@ -284,8 +262,16 @@ const TOTAL = P.length;
       const c = copy(k);
       strips.forEach((s, n) => { s.f.replaceChildren(c[n][0]); s.b.replaceChildren(c[n][1]); });
     };
+    const idle = (fn) => (window.requestIdleCallback || setTimeout)(fn, { timeout: 1200 });
+    // at rest on spread r: lay the next page out on the hidden leaf while the reader reads, so a turn starts with no layout
+    const ready = (r) => idle(() => {
+      if (moving || shown !== String(r) || r >= P.length - 1) return;
+      fill(r); bend(0, 0);
+      void leaf.offsetWidth;
+    });
     const prepare = () => (window.requestIdleCallback || setTimeout)(() => { const k = P.findIndex((p, n) => n < P.length - 1 && !copies[n]); if (k >= 0) { copy(k); prepare(); } });
-    const lift = (on) => { leaf.style.display = on ? "block" : "none"; leaf.style.visibility = cast.style.visibility = on ? "visible" : "hidden"; };
+    // the leaf stays laid out (only hidden) between turns: showing it then costs no layout, so a turn starts at once
+    const lift = (on) => { leaf.style.visibility = cast.style.visibility = on ? "visible" : "hidden"; };
     // t: 0 = lying on the right, 1 = lying on the left; dir: which way it is going, -1..1 (the air holds the edge back)
     function bend(t, dir) {
       const base = 180 * t, curl = 62 * Math.sin(2 * Math.PI * t) - dir * 24 * Math.sin(Math.PI * t);
@@ -317,7 +303,12 @@ const TOTAL = P.length;
       const rest = t < 0.002 ? k : t > 0.998 ? k + 1 : -1;
       const key = rest < 0 ? `${k}+` : `${rest}`;
       if (rest < 0) { fill(k); bend(t, Math.max(-1, Math.min(1, vel / 0.7))); }
-      if (key !== shown) { shown = key; if (rest < 0) show(k, k + 1); else show(rest, rest); lift(rest < 0); }
+      if (key !== shown) {
+        shown = key;
+        if (rest < 0) show(k, k + 1); else show(rest, rest);
+        lift(rest < 0);
+        if (rest >= 0) ready(rest);
+      }
       const n = Math.round(pos);
       if (n !== cur) { cur = n; mark(n); }
     }
@@ -362,7 +353,9 @@ const TOTAL = P.length;
     lift(false);
     mark(0);
     apply();
-    return { refresh: apply, go, jump, get i() { return cur; }, enter: prepare, away(out) { away = out; } };
+    return { refresh: apply, go, jump, get i() { return cur; },
+      enter() { prepare(); ready(cur); },
+      away(out) { away = out; } };
   }
 
 // phones / reduced motion: brief + result for each project, stacked
@@ -408,11 +401,14 @@ export function initWork() {
   new ResizeObserver(fit).observe(stage); fit();
   document.fonts?.ready.then(fit); // the papers' heights change with the fonts
 
-  // pinned: one scroll step per project, scrolling up goes back
-  let entered = false;
+  // pinned: one scroll step per project, scrolling up goes back. Phones: the stage is CSS sticky inside a tall
+  // section instead, so the phone's own scrolling holds it (a JS pin is applied a frame late on touch and jumps)
+  if (phone) { section.classList.add('is-sticky'); section.style.setProperty('--steps', N - 1); }
+  // the turning page's copies are made while the reader is still above the section, not while the page turns
+  ScrollTrigger.create({ trigger: section, start: 'top bottom+=150%', once: true, onEnter: () => api.enter() });
   const st = ScrollTrigger.create({
-    trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (N - 1) * (phone ? 0.8 : 0.9), pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-    onEnter: () => { if (!entered) { entered = true; api.enter(); } },
+    trigger: phone ? section : stage, start: 'top top', invalidateOnRefresh: true,
+    end: phone ? 'bottom bottom' : () => '+=' + innerHeight * (N - 1) * 0.9, pin: !phone, anticipatePin: phone ? 0 : 1,
     onUpdate(self) {
       const j = Math.round(self.progress * (N - 1));
       api.go(j);
@@ -421,8 +417,4 @@ export function initWork() {
   });
   const at = (i) => st.start + (st.end - st.start) * (i / (N - 1));
   openProject = (i) => { api.jump(i); return at(i); };
-  // the ruler scrolls the page to that project, so the scroll position and the desk stay in step
-  scene.querySelectorAll('.ruler button').forEach((b) => b.addEventListener('click', () => {
-    scrollToY(at(+b.dataset.k));
-  }));
 }

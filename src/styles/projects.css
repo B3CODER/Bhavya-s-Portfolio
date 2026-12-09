@@ -48,9 +48,6 @@
 .d3 .pile > *{position:absolute}
 
 .d3 .brief::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.4),transparent 40%,rgba(120,90,50,.06));pointer-events:none}
-.d3 .clip{position:absolute;left:50%;top:-16px;width:92px;height:34px;margin-left:-46px;border-radius:5px 5px 3px 3px;background:linear-gradient(180deg,#2c2c2e,#121214);box-shadow:0 4px 6px rgba(0,0,0,.4)}
-.d3 .clip::before,.d3 .clip::after{content:'';position:absolute;top:-20px;width:26px;height:26px;border:3px solid #b8b8b4;border-bottom:0;border-radius:14px 14px 0 0}
-.d3 .clip::before{left:10px}.d3 .clip::after{right:10px}
 .d3 .brief .bh{display:flex;justify-content:space-between;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8a735f;padding-bottom:10px;border-bottom:1.5px solid #2a1a10}
 .d3 .brief h3{font:400 36px/1 var(--serif);margin-top:16px;letter-spacing:-.005em}
 .d3 .brief .kd{margin-top:8px;font:600 11.5px var(--mono);color:var(--dk)}
@@ -77,7 +74,6 @@
 .d3 .pencil .eraser{left:0;width:16px;border-radius:4px 0 0 4px;background:linear-gradient(180deg,#f1a39a,#d97a70)}
 .d3 .ring{width:150px;height:150px;border-radius:50%;border:8px solid rgba(70,35,12,.32);filter:blur(.7px);box-shadow:inset 0 0 0 3px rgba(70,35,12,.12)}
 .d3 .ring::after{content:'';position:absolute;left:14px;top:-6px;width:150px;height:150px;border-radius:50%;border:3px solid rgba(70,35,12,.16)}
-.d3 .clips{width:120px;height:70px;overflow:visible;filter:drop-shadow(3px 5px 3px rgba(0,0,0,.45))}
 .d3 .eraser2{width:96px;height:44px;border-radius:6px;background:linear-gradient(180deg,#fafafa,#e4e4e4);box-shadow:4px 8px 10px rgba(0,0,0,.45)}
 .d3 .eraser2::before{content:'';position:absolute;left:28px;top:0;bottom:0;width:48px;background:#2c5aa0}
 .d3 .eraser2::after{content:'';position:absolute;right:-1px;top:0;bottom:0;width:18px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#efe0dd,#e6c9c4)}
@@ -85,24 +81,7 @@
 .d3 .pen::before{content:'';position:absolute;left:24px;top:-3px;width:110px;height:5px;border-radius:3px;background:linear-gradient(180deg,#e2d6b5,#a89a76)}
 .d3 .pen::after{content:'';position:absolute;right:-26px;top:3px;width:30px;height:8px;background:linear-gradient(180deg,#c9c9c5,#8f8f8b);clip-path:polygon(0 0,100% 40%,100% 60%,0 100%)}
 
-/* ruler nav */
-.d3 .ruler{position:absolute;left:236px;top:722px;width:968px;height:58px;z-index:22;transform:rotate(-.6deg);border-radius:3px;
-  background:
-    repeating-linear-gradient(90deg,#4a3824 0 1.2px,transparent 1.2px 8px) 12px 0/calc(100% - 24px) 9px no-repeat,
-    repeating-linear-gradient(90deg,#4a3824 0 1.4px,transparent 1.4px 40px) 12px 0/calc(100% - 24px) 16px no-repeat,
-    linear-gradient(180deg,#ecd2a0,#d9b67a 60%,#c9a265);
-  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 14px 20px rgba(0,0,0,.5)}
-.d3 .ruler button{position:absolute;bottom:8px;width:180px;margin-left:-90px;text-align:center;font:600 14px var(--body);color:#3a2a18;padding:4px 0}
-.d3 .ruler button small{font:600 11px var(--mono);margin-right:6px;opacity:.7}
-.d3 .ruler button[aria-current="true"]{color:#000}
-.d3 .ruler .mk{position:absolute;top:-10px;width:0;height:0;margin-left:-9px;border:9px solid transparent;border-top:13px solid var(--red);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-/* site overrides: ruler centred along the bottom, real buttons */
-.work.is-desk .d3 .ruler{left:calc(50% - 484px);top:auto;bottom:20px}
-.d3 .ruler button{all:unset;position:absolute;bottom:8px;width:138px;margin-left:-69px;white-space:nowrap;text-align:center;font:600 14px var(--body);color:#3a2a18;padding:4px 0;cursor:pointer}
-.d3 .ruler button small{font:600 11px var(--mono);margin-right:6px;opacity:.7}
-.d3 .ruler button[aria-current="true"]{color:#000}
-.d3 .ruler button:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:3px}
-/* clear the site's logo (top left) and the ruler (bottom) */
+/* clear the site's logo (top left) */
 .work.is-desk .d3-head{padding-left:320px}
 
 /* headings on the papers: no browser default margins (they pushed the sketch off its paper) */
@@ -136,6 +115,8 @@
 
 /* ---------- phones: the same binder, the whole book scaled to the screen width (work.js, mountBook). --u turns screen px into scene px. */
 .is-mob .d3-track > .wood{top:-1700px;bottom:-1700px}
+.work.is-sticky{height:calc((100 + 80 * var(--steps)) * 1svh)}
+.work.is-sticky .pd-stage{position:sticky;top:0}
 .work.is-mob .d3-head{width:100%;height:auto;padding:calc(68px * var(--u)) calc(20px * var(--u)) calc(14px * var(--u));display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(rgba(20,10,4,.75),transparent)}
 .is-mob .d3-head h2{margin:0;font-size:calc(22px * var(--u))}
 .is-mob .d3-head p{margin:0;font-size:calc(12px * var(--u))}

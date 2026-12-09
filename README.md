@@ -39,7 +39,7 @@ npm run preview   # serve the production build → http://localhost:4173
 | Hero | a live photo of a desk at night: the TV plays the intro, shelf notebooks are the projects, a flat book stack is the menu | `src/js/room.js`, `public/img/room*.webp`, `public/img/books/` |
 | Tech stack | pinned, giant title shrinks to a heading, painted tool pills per category | `src/js/stack/` |
 | Experience | pinned month reel + editorial spread | `src/js/experience/` |
-| Projects | "left on the desk": each project is a pile of papers, the camera pans between them | `src/js/work/work.js`, `src/styles/projects.css` |
+| Projects | a leather ring binder on the desk, one project per spread; scrolling turns the page (phones show the whole book too) | `src/js/work/work.js`, `src/styles/projects.css` |
 | Let's connect | card with a hand-drawn checklist of links and doodles | `src/js/footer.js`, `src/styles/footer.css` |
 
 ## Common edits
@@ -61,8 +61,6 @@ public/           served as-is (images, favicon, robots.txt)
 src/main.js       entry: imports styles, starts every section
 src/styles/       one stylesheet per section
 src/js/           one module per section (see the table above)
-design/           source images and early drafts, not shipped
-tools/            Python scripts that generated images, not needed to run the site
 ```
 
 ## Deploy (Vercel, free, custom domain)
