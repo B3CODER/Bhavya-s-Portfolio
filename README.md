@@ -39,7 +39,7 @@ npm run preview   # serve the production build → http://localhost:4173
 | Hero | a live photo of a desk at night: the TV plays the intro, shelf notebooks are the projects, a flat book stack is the menu | `src/js/room.js`, `public/img/room*.webp`, `public/img/books/` |
 | Tech stack | pinned, giant title shrinks to a heading, painted tool pills per category | `src/js/stack/` |
 | Experience | pinned month reel + editorial spread | `src/js/experience/` |
-| Projects | a leather ring binder on the desk, one project per spread; scrolling turns the page (phones show the whole book too) | `src/js/work/work.js`, `src/styles/projects.css` |
+| Projects | a leather ring binder on the desk, one project per spread; scrolling turns the page (phones: close up, one page at a time) | `src/js/work/work.js`, `src/styles/projects.css` |
 | Let's connect | card with a hand-drawn checklist of links and doodles | `src/js/footer.js`, `src/styles/footer.css` |
 
 ## Common edits
