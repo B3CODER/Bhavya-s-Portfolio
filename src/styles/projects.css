@@ -114,7 +114,8 @@
 .pd-sticky{position:relative;width:min(250px,80%);margin:-8px 0 0 auto;padding:16px 18px;background:#f6e692;color:#3a2d12;transform:rotate(1.5deg);box-shadow:0 12px 16px -8px rgba(0,0,0,.5);font:19px/1.16 var(--hand)}
 
 /* ---------- phones: the same binder, the whole book scaled to the screen width (work.js, mountBook). --u turns screen px into scene px. */
-.is-mob .d3-track > .wood{top:-1700px;bottom:-1700px}
+/* phones: the wood is a ready-made image (the drawn desktop wood is too slow for a phone to paint) */
+.is-mob .d3-track > .wood{top:-1700px;bottom:-1700px;background:#3a2417 url(/img/wood-tile.webp) 0 0/1440px 800px}
 .work.is-sticky{height:calc((100 + 80 * var(--steps)) * 1svh)}
 .work.is-sticky .pd-stage{position:sticky;top:0}
 .work.is-mob .d3-head{width:100%;height:auto;padding:calc(68px * var(--u)) calc(20px * var(--u)) calc(14px * var(--u));display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(rgba(20,10,4,.75),transparent)}

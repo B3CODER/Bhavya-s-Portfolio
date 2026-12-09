@@ -229,6 +229,8 @@ const TOTAL = P.length;
     </div>
     <div class="d3-light"></div>${heading}
   </div>`;
+    // phones: the sketches go without the wobble filter (too small to see there, and slow for a phone to paint on every turn)
+    if (mob) $$(".sk g[filter]", scene).forEach((g) => g.removeAttribute("filter"));
     const track = $(".d3-track", scene), pages = $(".pages", scene), leaf = $(".leaf", scene), cast = $(".cast", scene);
     const strap = $(".strap", scene);
     // the strap swings out while pages are turning, and back when the book is at rest
@@ -405,7 +407,10 @@ export function initWork() {
   // section instead, so the phone's own scrolling holds it (a JS pin is applied a frame late on touch and jumps)
   if (phone) { section.classList.add('is-sticky'); section.style.setProperty('--steps', N - 1); }
   // the turning page's copies are made while the reader is still above the section, not while the page turns
-  ScrollTrigger.create({ trigger: section, start: 'top bottom+=150%', once: true, onEnter: () => api.enter() });
+  // and its pictures are decoded then too, so the book is whole the moment it comes on screen
+  const decode = () => scene.querySelectorAll('img').forEach((im) => im.decode?.().catch(() => {}));
+  (window.requestIdleCallback || setTimeout)(decode, { timeout: 3000 }); // soon after the page loads (a shelf book can jump here)
+  ScrollTrigger.create({ trigger: section, start: 'top bottom+=150%', once: true, onEnter: () => { decode(); api.enter(); } });
   const st = ScrollTrigger.create({
     trigger: phone ? section : stage, start: 'top top', invalidateOnRefresh: true,
     end: phone ? 'bottom bottom' : () => '+=' + innerHeight * (N - 1) * 0.9, pin: !phone, anticipatePin: phone ? 0 : 1,
