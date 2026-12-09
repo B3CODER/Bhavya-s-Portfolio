@@ -1,7 +1,6 @@
-/* ---------- tech stack: Lando-style pinned scroll ----------
-   Desktop: the section pins. A giant "Tech Stack" shrinks into the corner, then each category
-   cross-fades in its colour; tools slide in as painted pills (src/js/stack/).
-   Phones / reduced motion: the same content as a plain stacked list (.slist). */
+/* ---------- tech stack: a row of category cards that slides sideways as you scroll ----------
+   The stage is sticky inside a tall section (src/js/stack/stack.js sets the height); scrolling moves the row.
+   Same on phones and computers. Reduced motion: the same content as a plain stacked list (.slist). */
 .stack{position:relative;background:#2f1d12;color:#f3e9da}
 .stage{position:relative;height:100vh;min-height:620px;overflow:hidden;display:none;--fg:#f3e9da;--bns:clamp(80px,min(8vw,16vh),150px);background-color:#2f1d12}
 /* same walnut desk surface as the Projects section */
@@ -10,29 +9,6 @@
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='800'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.11' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.5 0 0 0 0 0.32 0 0 0 1.6 -0.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E") 0 0/100% 100%}
 .stack.is-stage .stage{display:block}
 .stack.is-stage .slist{display:none}
-.stage-in{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,64px);
-  padding-block:calc(env(safe-area-inset-top, 0px) + 96px) 44px;padding-left:max(28px, env(safe-area-inset-left, 0px), 4vw);padding-right:max(28px, env(safe-area-inset-right, 0px), 4vw);
-  color:var(--fg);transition:color 1.9s ease}
-
-/* left rail */
-.rail{position:relative;display:grid;align-content:center;gap:2px;padding-left:22px}
-.rail::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;background:currentColor;opacity:.18}
-.rail .dot{position:absolute;left:0;top:0;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor}
-.rail button{all:unset;cursor:pointer;font:600 12px/1.25 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 0;opacity:.42;transition:opacity .3s,transform .4s var(--ease);display:flex;gap:10px}
-.rail button span{opacity:.6}
-.rail button.on{opacity:1;transform:translateX(8px)}
-.rail button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-
-/* main column */
-.main{display:grid;grid-template-rows:auto 1fr;min-width:0;position:relative}
-.main-body{align-self:center;display:grid;gap:clamp(26px,4vh,44px);padding-right:calc(var(--bns) * 1.75 + 32px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.stack-title{position:relative;display:inline-block;margin:0;font:700 clamp(38px,4.2vw,68px)/1 var(--body);letter-spacing:-.045em;color:inherit;padding-bottom:.18em}
-.stack.is-stage .stack-title{opacity:0}
-.title-wrap{display:grid;gap:12px}
-.title-mask{overflow:hidden;padding-bottom:.06em}
-.ttl{display:block;font:800 clamp(40px,5.6vw,96px)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap}
-.sub{font:600 13px var(--mono);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
 
 /* painted tool pills */
 .tools{display:flex;flex-wrap:wrap;gap:14px 16px;max-width:980px}
@@ -42,14 +18,24 @@
 .tool span .lucide{width:17px;height:17px;stroke-width:1.8}
 .tool span:hover{transform:rotate(0deg) translateY(-3px) scale(1.04)}
 
-/* big outlined category number, top right */
-.bignum{position:absolute;right:max(28px,4vw);top:calc(env(safe-area-inset-top, 0px) + 84px);z-index:1;font:800 var(--bns)/1 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--fg);opacity:.1;pointer-events:none;transition:-webkit-text-stroke-color 1.9s ease}
+/* the stage stays on screen (sticky) while the tall section scrolls past; the row of cards slides sideways */
+.stack.is-stage .stage{position:sticky;top:0;display:flex;flex-direction:column}
+.stage-top{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding:calc(env(safe-area-inset-top, 0px) + 96px) max(28px, env(safe-area-inset-right, 0px), 4vw) 0 max(28px, env(safe-area-inset-left, 0px), 4vw)}
+.stack-title{margin:0;font:700 clamp(38px,4.2vw,68px)/1 var(--body);letter-spacing:-.045em;color:var(--fg)}
+.stage-hint{font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(243,233,218,.6)}
+.cards{position:relative;z-index:2;flex:1;display:flex;align-items:center;gap:clamp(18px,1.8vw,28px);width:max-content;
+  padding:0 max(28px, env(safe-area-inset-right, 0px), 4vw) 0 max(28px, env(safe-area-inset-left, 0px), 4vw);will-change:transform}
+.card{flex:none;width:clamp(330px,27vw,420px);height:min(60vh,500px);display:flex;flex-direction:column;padding:26px 26px 28px;border-radius:20px;color:var(--fg);
+  background:rgba(255,236,214,.05);border:1.5px solid rgba(243,233,218,.24);box-shadow:0 18px 34px rgba(0,0,0,.32)}
+.card .num{font:800 64px/1 var(--display);letter-spacing:-.06em;color:rgba(243,233,218,.16)}
+.card h3{margin:14px 0 0;font:800 clamp(22px,1.8vw,28px)/1.05 var(--display);letter-spacing:-.03em;text-transform:uppercase}
+.card .sub{margin:8px 0 0;font:600 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(243,233,218,.6)}
+.card .tool{will-change:auto}
+.card .tools{margin-top:22px;gap:12px 10px}
+.cards-bar{position:relative;z-index:2;height:3px;margin:0 max(28px,4vw) calc(34px + env(safe-area-inset-bottom, 0px));background:rgba(243,233,218,.15);border-radius:3px}
+.cards-bar i{display:block;height:100%;background:#f3c46a;border-radius:3px;transform-origin:0 50%;transform:scaleX(0)}
 
-/* giant intro title that shrinks into the heading */
-.intro{position:absolute;inset:0;z-index:3;pointer-events:none;color:var(--fg);transition:color 1.9s ease}
-.intro-title{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);top:34%;font:700 clamp(84px,15.5vw,300px)/1 var(--body);letter-spacing:-.045em;white-space:nowrap;transform-origin:0 0;will-change:transform}
-.intro-hint{position:absolute;left:max(28px, env(safe-area-inset-left, 0px), 4vw);bottom:calc(48px + env(safe-area-inset-bottom, 0px));font:600 12px var(--mono);letter-spacing:.18em;text-transform:uppercase;opacity:.7}
-.stack:not(.is-stage) .intro{display:none}
 
 /* stacked fallback */
 .slist{padding-block:clamp(70px,10vw,120px)}
@@ -64,29 +50,18 @@
 .scat .tl svg{width:17px;height:17px}
 @media (max-width:899px){.scat{padding:14px 0}}
 
-/* phones: the same stage; the rail becomes a row of numbers along the bottom */
+/* phones: the same row, one card wide (the next one peeks in), on the ready-made wood (cheaper to paint) */
 @media (max-width:899px){
-  .stage{height:100svh;min-height:0;--bns:84px}
-  .stage-in{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:16px;padding:76px 22px calc(20px + env(safe-area-inset-bottom,0px))}
-  .main{grid-row:1}
-  .main-body{padding-right:0;gap:22px}
-  .ttl{font-size:clamp(34px,10.5vw,72px)}
-  .sub{font-size:11px;letter-spacing:.14em}
-  .tools{gap:14px 12px}
-  .tool span{font-size:18px}
-  .bignum{right:22px;top:80px}
-  .intro-title{left:22px;font-size:17.5vw}
-  .intro-hint{left:22px}
-  .stack.is-sticky{height:calc((100 + var(--len)) * 1svh)}
-  .stack.is-sticky .stage{position:sticky;top:0}
-  .rail{grid-row:2;display:flex;justify-content:space-between;padding:0;border-top:2px solid rgba(243,233,218,.18)}
-  .rail::before,.rail .dot{display:none}
-  .rail button{padding:14px 0 12px;font-size:0;min-width:34px;justify-content:center}
-  .rail button span{font-size:13px;opacity:1}
-  .rail button.on{transform:none;box-shadow:0 -2px 0 currentColor}
-}
-@media (max-width:899px){
-  .stage::before{background:url(/img/wood-tile.webp) 0 0/1440px 800px;will-change:transform} /* its own layer: the colour change underneath does not repaint the wood */
-  .stage-in,.intro{transition-duration:.6s}
-  .bignum{transition-duration:.6s}
+  .stage{height:100svh;min-height:0}
+  .stage::before{background:url(/img/wood-tile.webp) 0 0/1440px 800px}
+  .stage-top{padding:calc(env(safe-area-inset-top, 0px) + 78px) 20px 0}
+  .stack-title{font-size:clamp(34px,9.5vw,44px)}
+  .stage-hint{font-size:10px}
+  .cards{gap:14px;padding:0 20px}
+  .card{width:min(78vw,330px);height:min(62svh,520px);padding:20px 18px 22px;border-radius:18px}
+  .card .num{font-size:52px}
+  .card h3{font-size:22px}
+  .card .tools{margin-top:18px;gap:10px 8px}
+  .tool span{font-size:17px}
+  .cards-bar{margin:0 20px calc(22px + env(safe-area-inset-bottom, 0px))}
 }

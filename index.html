@@ -74,21 +74,13 @@
 
 <!-- ============ Tech stack: pinned, Lando-style ============ -->
 <section class="stack" id="stack">
+  <!-- the categories as cards in a row; scrolling slides the row sideways (src/js/stack/stack.js) -->
   <div class="stage" id="stage" aria-label="Tech stack">
-    <div class="stage-in">
-      <nav class="rail" id="rail" aria-label="Stack categories"><i class="dot" id="railDot"></i></nav>
-      <div class="main">
-        <div class="top"><h2 class="stack-title">Tech Stack</h2></div>
-        <div class="main-body">
-          <div class="title-wrap"><div class="title-mask"><span class="ttl" id="ttl">Languages</span></div><span class="sub" id="sub">core / query / typed</span></div>
-          <div class="tools" id="tools"></div>
-        </div>
-      </div>
-    </div>
-    <span class="bignum" id="bignum" aria-hidden="true">01</span>
-    <div class="intro" id="intro" aria-hidden="true"><span class="intro-title" id="introTitle">Tech Stack</span><span class="intro-hint" id="introHint">8 categories · scroll ↓</span></div>
+    <div class="stage-top"><h2 class="stack-title">Tech Stack</h2><span class="stage-hint" aria-hidden="true">scroll ↓</span></div>
+    <div class="cards" id="cards"></div>
+    <div class="cards-bar" aria-hidden="true"><i id="cardsBar"></i></div>
   </div>
-  <!-- phones / reduced motion: plain stacked list -->
+  <!-- reduced motion (and a phone on its side): plain stacked list -->
   <div class="slist"><div class="in"><h2>Tech Stack</h2><div id="slist" class="slist-grid"></div></div></div>
 </section>
 
