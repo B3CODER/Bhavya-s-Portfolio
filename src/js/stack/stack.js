@@ -72,11 +72,13 @@ export function initStack() {
     dotTo(i, 0.6);
     if (tl) tl.kill();
     tl = gsap.timeline();
+    // phones: a quicker change, the new category comes in while the old one is still leaving (no empty screen)
+    const T = PHONE ? 0.6 : 1, out = PHONE ? 0.28 : 0.45;
     const oldPills = tools.querySelectorAll('.tool');
-    if (oldPills.length) tl.to(oldPills, { x: -40, opacity: 0, duration: 0.42, ease: 'sine.in', stagger: 0.015 }, 0);
-    tl.to(ttl, { yPercent: dir > 0 ? -35 : 35, opacity: 0, duration: 0.45, ease: 'sine.in' }, 0)
-      .to(sub, { opacity: 0, duration: 0.35, ease: 'sine.in' }, 0)
-      .to(bignum, { yPercent: dir > 0 ? -20 : 20, opacity: 0, duration: 0.45, ease: 'sine.in' }, 0)
+    if (oldPills.length) tl.to(oldPills, { x: PHONE ? -24 : -40, opacity: 0, duration: out * 0.93, ease: 'sine.in', stagger: PHONE ? 0.008 : 0.015 }, 0);
+    tl.to(ttl, { yPercent: dir > 0 ? -35 : 35, opacity: 0, duration: out, ease: 'sine.in' }, 0)
+      .to(sub, { opacity: 0, duration: out * 0.8, ease: 'sine.in' }, 0)
+      .to(bignum, { yPercent: dir > 0 ? -20 : 20, opacity: 0, duration: out, ease: 'sine.in' }, 0)
       .add(() => {
         ttl.textContent = c.t;
         fitTitle();
@@ -85,11 +87,12 @@ export function initStack() {
         tools.innerHTML = pillsHtml(c);
         renderIcons();
         paintPills(tools, c, i);
+        gsap.set(tools.querySelectorAll('.tool'), { x: PHONE ? 40 : 90, opacity: 0 }); // hidden at once: they flashed before coming in
       })
-      .fromTo(ttl, { yPercent: dir > 0 ? 35 : -35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: 'power3.out' })
-      .fromTo(bignum, { yPercent: dir > 0 ? 20 : -20 }, { yPercent: 0, opacity: first ? 0 : 0.1, duration: 1, ease: 'power3.out' }, '<')
-      .add(() => gsap.fromTo(tools.querySelectorAll('.tool'), { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: 0.06 }), '<.1')
-      .fromTo(sub, { opacity: 0, y: 10 }, { opacity: 0.7, y: 0, duration: 0.8, ease: 'power2.out' }, '<.15');
+      .fromTo(ttl, { yPercent: dir > 0 ? 35 : -35, opacity: 0 }, { yPercent: 0, opacity: 1, duration: T, ease: 'power3.out' })
+      .fromTo(bignum, { yPercent: dir > 0 ? 20 : -20 }, { yPercent: 0, opacity: first ? 0 : 0.1, duration: T, ease: 'power3.out' }, '<')
+      .add(() => gsap.to(tools.querySelectorAll('.tool'), { x: 0, opacity: 1, duration: T, ease: 'power3.out', stagger: PHONE ? 0.03 : 0.06 }), PHONE ? '<' : '<.1')
+      .fromTo(sub, { opacity: 0, y: 10 }, { opacity: 0.7, y: 0, duration: 0.8 * T, ease: 'power2.out' }, PHONE ? '<.08' : '<.15');
     cur = i;
   }
 
@@ -100,8 +103,12 @@ export function initStack() {
   const snapPts = [0, ...STACK.map((_, k) => catAt(k))];
   let settled = 0;
   const nearestIdx = (v) => snapPts.reduce((bi, p, k) => (Math.abs(p - v) < Math.abs(snapPts[bi] - v) ? k : bi), 0);
+  // Phones: the stage is CSS sticky inside a tall section, so the phone's own scrolling holds it in place
+  // (a JS pin is applied a frame late on touch scrolling, which made the start jerk).
+  const box = PHONE ? document.getElementById('stack') : stage;
+  if (PHONE) { box.classList.add('is-sticky'); box.style.setProperty('--len', LEN); }
   const st = ScrollTrigger.create({
-    trigger: stage, start: 'top top', end: '+=' + LEN + '%', pin: true, scrub: true, anticipatePin: 1,
+    trigger: box, start: 'top top', end: PHONE ? 'bottom bottom' : '+=' + LEN + '%', pin: !PHONE, scrub: true, anticipatePin: PHONE ? 0 : 1,
     // phones: no snapping (it fought the finger); the category still changes once the scroll rests
     snap: PHONE ? false : {
       snapTo: (v) => { if (v > catAt(N - 1) + 0.004) return v; /* exit tail: never pull back */ let k = nearestIdx(v); if (!PHONE && Math.abs(k - settled) > 1) k = settled + Math.sign(k - settled); return snapPts[k]; },
@@ -121,7 +128,7 @@ export function initStack() {
       setMarker(i);
       dotTo(i, 0.45);
       clearTimeout(settleT);
-      settleT = setTimeout(() => { if (pending !== cur) render(pending, pending > cur ? 1 : -1); }, 160);
+      settleT = setTimeout(() => { if (pending !== cur) render(pending, pending > cur ? 1 : -1); }, PHONE ? 90 : 160);
     },
   });
   btns.forEach((b, i) => b.addEventListener('click', () => { settled = i + 1; scrollToY(st.start + (st.end - st.start) * catAt(i)); }));
@@ -152,7 +159,7 @@ export function initStack() {
   // hidden start state is set outside the timeline, so a ScrollTrigger refresh can't reset it to visible
   gsap.set([rail, mainBody], { opacity: 0, y: 60 });
   gsap.set(bignum, { opacity: 0 });
-  gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: () => '+=' + (innerHeight * INTRO) / 100, scrub: 0.5, invalidateOnRefresh: true } })
+  gsap.timeline({ scrollTrigger: { trigger: box, start: 'top top', end: () => '+=' + (innerHeight * INTRO) / 100, scrub: 0.5, invalidateOnRefresh: true } })
     .to(big, { x: () => FL.x, y: () => FL.y, scale: () => FL.s, ease: 'power2.inOut', duration: 1 }, 0)
     .to(hint, { opacity: 0, y: 20, duration: 0.3 }, 0)
     .to([rail, mainBody], { opacity: 1, y: 0, stagger: 0.06, duration: 0.45, ease: 'power2.out' }, 0.5)

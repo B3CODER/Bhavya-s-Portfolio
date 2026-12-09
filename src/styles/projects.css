@@ -134,55 +134,17 @@
 .pd-brief img{display:block;width:100%;height:auto;margin-top:16px}
 .pd-sticky{position:relative;width:min(250px,80%);margin:-8px 0 0 auto;padding:16px 18px;background:#f6e692;color:#3a2d12;transform:rotate(1.5deg);box-shadow:0 12px 16px -8px rgba(0,0,0,.5);font:19px/1.16 var(--hand)}
 
-/* ---------- phones: the diary held upright, a notepad bound at the top (work.js, mountPad) ----------
-   The pad is 400 wide; its pages are as tall as the longest project. --u turns screen px into scene px (the heading). */
-.is-phone .d3-track{position:absolute;inset:0}
-.is-phone .wood{background:#3a2417 url(/img/wood-tile.webp) 0 0/1440px 800px}
-.pad{position:absolute;width:400px}
-.pad-cover{position:absolute;inset:-16px -15px -22px;border-radius:16px;background:radial-gradient(ellipse 120% 80% at 30% 20%,#5a3a26,#3a2314 70%);
-  box-shadow:0 0 0 2px #24150b,0 26px 40px rgba(0,0,0,.6)}
-.pad-cover::before{content:'';position:absolute;inset:7px;border:2px dashed rgba(214,170,112,.55);border-radius:11px}
-.pad-pages{position:relative;perspective:1800px;perspective-origin:50% 0}
-.pad-pages::before,.pad-pages::after{content:'';position:absolute;left:3px;right:3px;bottom:-4px;height:6px;background:#e9e2d2;border-radius:0 0 3px 3px;box-shadow:0 2px 3px rgba(0,0,0,.35)}
-.pad-pages::after{left:6px;right:6px;bottom:-8px;background:#ddd4c1}
-.pp{position:absolute;left:0;top:0;width:400px;padding:40px 24px 22px;display:none;flex-direction:column;color:#2a1a10;
-  background:linear-gradient(90deg,transparent 30px,rgba(196,80,60,.28) 30px 31.5px,transparent 31.5px),#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.pp.on,.pad-leaf .pp{display:flex}
-.pad-leaf .pp{position:absolute;box-shadow:none}
-.pp::before{content:'';position:absolute;left:18px;right:18px;top:9px;height:10px;background:radial-gradient(circle,#3a2314 3.2px,transparent 3.8px) 0 0/34px 10px repeat-x;opacity:.85}
-.ppol{position:relative;margin:0 0 0 2px;width:252px;padding:9px 9px 0;background:#fdfbf6;transform:rotate(-2deg);box-shadow:0 1px 1px rgba(0,0,0,.2),0 10px 16px rgba(0,0,0,.28)}
-.ppol img{display:block;width:234px;height:150px;object-fit:cover}
-.ppol figcaption{font:19px/34px var(--hand);color:#333;padding-left:4px}
-.ppol .tp{position:absolute;left:84px;top:-12px;width:84px;height:24px;transform:rotate(-3deg);background:rgba(240,230,205,.8);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.pp:not(:has(.pst)) .ppol{margin-left:auto;margin-right:auto}
-.pst{position:absolute;right:12px;top:30px;width:132px;min-height:128px;padding:13px 12px 11px;transform:rotate(4deg);color:#3a2d12;font:15.5px/1.14 var(--hand);
-  background:linear-gradient(172deg,#f3e08a 0,#f8ea9f 22%,#f6e692 70%,#ecd97c 100%);border-radius:1px 1px 12px 2px/1px 1px 5px 2px;box-shadow:0 1px 2px rgba(0,0,0,.3),3px 10px 12px -5px rgba(0,0,0,.5)}
-.pst p{margin:0}.pst p + p{margin-top:9px}
-.pst b{display:block;margin-bottom:2px;font:700 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7d5a0c}
-.pbr{margin-top:20px;padding-left:14px;display:flex;flex-direction:column;flex:1}
-.pbr .bh{display:flex;justify-content:space-between;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8a735f;padding-bottom:9px;border-bottom:1.5px solid #2a1a10}
-.pbr h3{font:400 31px/1.02 var(--serif);margin:12px 0 0;letter-spacing:-.005em}
-.pbr .kd{margin:6px 0 0;font:600 11.5px var(--mono);color:var(--dk)}
-.pbr .pts{margin:14px 0 16px;gap:9px;font-size:16px;line-height:1.36}
-.pbr .st{font-size:12.5px}
-/* the turning page: strips, each a window on a copy of the page; the back is plain paper */
-.pad-leaf{position:absolute;left:0;top:0;width:400px;display:none;transform-style:preserve-3d;z-index:3;pointer-events:none}
-.ps{position:absolute;left:0;top:0;width:400px;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform}
-.ps .f,.ps .b{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden}
-.ps .b{transform:rotateX(180deg);background:linear-gradient(0deg,#efe8d8,#f6f1e4)}
-.ps i{position:absolute;inset:0;background:#2a1708;opacity:0;pointer-events:none;backface-visibility:hidden}
-.pad-cast{position:absolute;left:0;right:0;top:0;height:46%;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,15,5,.55),transparent)}
-.pad-rings{position:absolute;left:20px;right:20px;top:-13px;height:30px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
-.pad-rings i{width:13px;height:30px;border-radius:7px;border:3.5px solid #c9a24f;border-color:#e6c477 #9c7428 #8a6520 #d8b363;box-shadow:1px 3px 3px rgba(0,0,0,.45)}
-.work.is-phone .d3-head{width:100%;height:auto;padding:calc(68px * var(--u)) calc(20px * var(--u)) calc(14px * var(--u));display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(rgba(20,10,4,.75),transparent)}
-.is-phone .d3-head h2{margin:0;font-size:calc(22px * var(--u))}
-.is-phone .d3-head p{margin:0;font-size:calc(12px * var(--u))}
-.is-phone .d3-head p b{font-size:calc(14px * var(--u))}
+/* ---------- phones: the same binder, the whole book scaled to the screen width (work.js, mountBook). --u turns screen px into scene px. */
+.is-mob .d3-track > .wood{top:-1700px;bottom:-1700px}
+.work.is-mob .d3-head{width:100%;height:auto;padding:calc(68px * var(--u)) calc(20px * var(--u)) calc(14px * var(--u));display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(rgba(20,10,4,.75),transparent)}
+.is-mob .d3-head h2{margin:0;font-size:calc(22px * var(--u))}
+.is-mob .d3-head p{margin:0;font-size:calc(12px * var(--u))}
+.is-mob .d3-head p b{font-size:calc(14px * var(--u))}
 
 /* ---------- computers: the ring binder (work.js, mountBook) ----------
    Both pages use the same 1100 x 700 box: the left page is x 16–520, the right one 580–1084, y 34–658; the spine is at 550. */
-.is-desk:not(.is-phone) .d3-track{width:1440px}
-.is-desk:not(.is-phone) .d3-track > .wood{left:-1400px;right:-1400px}
+.is-desk .d3-track{width:1440px}
+.is-desk .d3-track > .wood{left:-1400px;right:-1400px}
 .book{position:absolute;left:170px;top:70px;width:1100px;height:700px;perspective:2600px;perspective-origin:50% 40%}
 .book::before{content:'';position:absolute;left:-58px;top:24px;width:1210px;height:648px;border-radius:18px;box-shadow:0 6px 10px rgba(0,0,0,.5),0 30px 60px rgba(0,0,0,.65)}
 .book .cover{position:absolute;left:-80px;top:10px;width:1300px;height:672px;max-width:none}
@@ -227,11 +189,11 @@
 .d3 .book .graph .sk{height:242px}
 .d3 .book .sticky{z-index:3;left:934px;top:116px;width:180px}
 /* on the table, beside the binder */
-.is-desk:not(.is-phone) .d3-track > :is(.pencil,.pen,.eraser2,.ring){position:absolute}
-.is-desk:not(.is-phone) .d3-track > .pencil{left:-118px!important;top:318px!important;transform:rotate(-79deg)!important}
-.is-desk:not(.is-phone) .d3-track > .eraser2{left:-6px!important;top:610px!important;transform:rotate(24deg)!important}
-.is-desk:not(.is-phone) .d3-track > .pen{left:1290px!important;top:632px!important;transform:rotate(-82deg)!important}
-.is-desk:not(.is-phone) .d3-track > .ring{left:1362px!important;top:128px!important}
+.is-desk .d3-track > :is(.pencil,.pen,.eraser2,.ring){position:absolute}
+.is-desk .d3-track > .pencil{left:-118px!important;top:318px!important;transform:rotate(-79deg)!important}
+.is-desk .d3-track > .eraser2{left:-6px!important;top:610px!important;transform:rotate(24deg)!important}
+.is-desk .d3-track > .pen{left:1290px!important;top:632px!important;transform:rotate(-82deg)!important}
+.is-desk .d3-track > .ring{left:1362px!important;top:128px!important}
 /* the strap: hinged on the cover's right edge (work.js opens and closes it) */
 .book .strap{position:absolute;z-index:7;left:1030px;top:302px;width:140px;height:84px;transform-style:preserve-3d;transform-origin:132px 50%;pointer-events:none;will-change:transform}
 .book .strap img{position:absolute;inset:0;width:140px;height:84px;max-width:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 4px 5px rgba(30,16,6,.55))}
