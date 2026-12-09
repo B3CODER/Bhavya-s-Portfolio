@@ -134,38 +134,50 @@
 .pd-brief img{display:block;width:100%;height:auto;margin-top:16px}
 .pd-sticky{position:relative;width:min(250px,80%);margin:-8px 0 0 auto;padding:16px 18px;background:#f6e692;color:#3a2d12;transform:rotate(1.5deg);box-shadow:0 12px 16px -8px rgba(0,0,0,.5);font:19px/1.16 var(--hand)}
 
-/* ---------- phones: the same desk, upright (work.js, UPRIGHT) ----------
-   A pile is 430 wide. The photo and the note, the brief over them, the sketch below (--gy: the brief's bottom edge).
-   --u turns screen px into scene px, so the heading and the ruler keep their size on every phone. */
-.is-phone .d3-track{height:1400px}
+/* ---------- phones: the diary held upright, a notepad bound at the top (work.js, mountPad) ----------
+   The pad is 400 wide; its pages are as tall as the longest project. --u turns screen px into scene px (the heading). */
+.is-phone .d3-track{position:absolute;inset:0}
 .is-phone .wood{background:#3a2417 url(/img/wood-tile.webp) 0 0/1440px 800px}
-.is-phone .d3 .pile{top:0;width:430px;height:1400px}
-.is-phone .d3 .pol{left:14px;top:8px;width:268px;padding:10px 10px 0;transform:rotate(-2deg)}
-.is-phone .d3 .pol img{width:248px;height:165px}
-.is-phone .d3 .pol figcaption{line-height:34px;font-size:20px}
-.is-phone .d3 .pol .tp{left:88px;top:-14px;transform:rotate(-3deg)}
-.is-phone .d3 .pile:not(:has(.sticky)) .pol{left:76px;width:278px}
-.is-phone .d3 .pile:not(:has(.sticky)) .pol img{width:258px;height:160px}
-.is-phone .d3 .brief{z-index:2;left:19px;top:214px;width:392px;min-height:0;padding:34px 28px 24px;transform:rotate(-1.6deg)}
-.is-phone .d3 .brief h3{font-size:33px;margin-top:12px}
-.is-phone .d3 .pts{margin:14px 0 18px;gap:9px;font-size:16.5px;line-height:1.36}
-.is-phone .d3 .st{font-size:13px}
-.is-phone .d3 .sticky{left:264px;top:22px;width:156px;min-height:150px;padding:16px 14px 14px;font-size:17.5px;z-index:1}
-.is-phone .d3 .graph{left:22px;top:calc(var(--gy) + 8px);transform:rotate(1.4deg) scale(.6);transform-origin:0 0}
-.is-phone .d3 .graph .sk .t{font-size:22px}
-.is-phone .d3 .pile > :is(.pencil,.pen){left:206px!important;top:calc(var(--gy) + 96px)!important;transform:rotate(-62deg) scale(.56)!important}
-.is-phone .d3 .pile > :is(.ring,.clips,.eraser2){left:282px!important;top:calc(var(--gy) + 48px)!important}
-.is-phone .no-sketch .pile > :is(.graph,.pencil,.pen,.ring,.clips,.eraser2){display:none}
+.pad{position:absolute;width:400px}
+.pad-cover{position:absolute;inset:-16px -15px -22px;border-radius:16px;background:radial-gradient(ellipse 120% 80% at 30% 20%,#5a3a26,#3a2314 70%);
+  box-shadow:0 0 0 2px #24150b,0 26px 40px rgba(0,0,0,.6)}
+.pad-cover::before{content:'';position:absolute;inset:7px;border:2px dashed rgba(214,170,112,.55);border-radius:11px}
+.pad-pages{position:relative;perspective:1800px;perspective-origin:50% 0}
+.pad-pages::before,.pad-pages::after{content:'';position:absolute;left:3px;right:3px;bottom:-4px;height:6px;background:#e9e2d2;border-radius:0 0 3px 3px;box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.pad-pages::after{left:6px;right:6px;bottom:-8px;background:#ddd4c1}
+.pp{position:absolute;left:0;top:0;width:400px;padding:40px 24px 22px;display:none;flex-direction:column;color:#2a1a10;
+  background:linear-gradient(90deg,transparent 30px,rgba(196,80,60,.28) 30px 31.5px,transparent 31.5px),#fbf8f1;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pp.on,.pad-leaf .pp{display:flex}
+.pad-leaf .pp{position:absolute;box-shadow:none}
+.pp::before{content:'';position:absolute;left:18px;right:18px;top:9px;height:10px;background:radial-gradient(circle,#3a2314 3.2px,transparent 3.8px) 0 0/34px 10px repeat-x;opacity:.85}
+.ppol{position:relative;margin:0 0 0 2px;width:252px;padding:9px 9px 0;background:#fdfbf6;transform:rotate(-2deg);box-shadow:0 1px 1px rgba(0,0,0,.2),0 10px 16px rgba(0,0,0,.28)}
+.ppol img{display:block;width:234px;height:150px;object-fit:cover}
+.ppol figcaption{font:19px/34px var(--hand);color:#333;padding-left:4px}
+.ppol .tp{position:absolute;left:84px;top:-12px;width:84px;height:24px;transform:rotate(-3deg);background:rgba(240,230,205,.8);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.pp:not(:has(.pst)) .ppol{margin-left:auto;margin-right:auto}
+.pst{position:absolute;right:12px;top:30px;width:132px;min-height:128px;padding:13px 12px 11px;transform:rotate(4deg);color:#3a2d12;font:15.5px/1.14 var(--hand);
+  background:linear-gradient(172deg,#f3e08a 0,#f8ea9f 22%,#f6e692 70%,#ecd97c 100%);border-radius:1px 1px 12px 2px/1px 1px 5px 2px;box-shadow:0 1px 2px rgba(0,0,0,.3),3px 10px 12px -5px rgba(0,0,0,.5)}
+.pst p{margin:0}.pst p + p{margin-top:9px}
+.pst b{display:block;margin-bottom:2px;font:700 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7d5a0c}
+.pbr{margin-top:20px;padding-left:14px;display:flex;flex-direction:column;flex:1}
+.pbr .bh{display:flex;justify-content:space-between;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8a735f;padding-bottom:9px;border-bottom:1.5px solid #2a1a10}
+.pbr h3{font:400 31px/1.02 var(--serif);margin:12px 0 0;letter-spacing:-.005em}
+.pbr .kd{margin:6px 0 0;font:600 11.5px var(--mono);color:var(--dk)}
+.pbr .pts{margin:14px 0 16px;gap:9px;font-size:16px;line-height:1.36}
+.pbr .st{font-size:12.5px}
+/* the turning page: strips, each a window on a copy of the page; the back is plain paper */
+.pad-leaf{position:absolute;left:0;top:0;width:400px;display:none;transform-style:preserve-3d;z-index:3;pointer-events:none}
+.ps{position:absolute;left:0;top:0;width:400px;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform}
+.ps .f,.ps .b{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden}
+.ps .b{transform:rotateX(180deg);background:linear-gradient(0deg,#efe8d8,#f6f1e4)}
+.ps i{position:absolute;inset:0;background:#2a1708;opacity:0;pointer-events:none;backface-visibility:hidden}
+.pad-cast{position:absolute;left:0;right:0;top:0;height:46%;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,15,5,.55),transparent)}
+.pad-rings{position:absolute;left:20px;right:20px;top:-13px;height:30px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+.pad-rings i{width:13px;height:30px;border-radius:7px;border:3.5px solid #c9a24f;border-color:#e6c477 #9c7428 #8a6520 #d8b363;box-shadow:1px 3px 3px rgba(0,0,0,.45)}
 .work.is-phone .d3-head{width:100%;height:auto;padding:calc(68px * var(--u)) calc(20px * var(--u)) calc(14px * var(--u));display:flex;align-items:baseline;justify-content:space-between;background:linear-gradient(rgba(20,10,4,.75),transparent)}
 .is-phone .d3-head h2{margin:0;font-size:calc(22px * var(--u))}
 .is-phone .d3-head p{margin:0;font-size:calc(12px * var(--u))}
 .is-phone .d3-head p b{font-size:calc(14px * var(--u))}
-.work.is-phone .d3 .ruler{left:50%;width:400px;height:52px;bottom:calc(10px * var(--u));transform:translateX(-50%) rotate(-.6deg) scale(min(var(--u),1.12));transform-origin:50% 100%}
-.is-phone .d3 .ruler button{width:60px;margin-left:-30px;bottom:0;padding:22px 0 8px;font-size:0}
-.is-phone .d3 .ruler button small{margin:0;font-size:15px}
-.is-phone .d3 .ruler button[aria-current="true"] small{opacity:1;font-weight:700}
-.is-phone .d3 .clip{left:76%} /* beside the photo's caption, not over it */
-.is-phone .d3 .pol figcaption{text-align:left;padding-left:8px}
 
 /* ---------- computers: the ring binder (work.js, mountBook) ----------
    Both pages use the same 1100 x 700 box: the left page is x 16–520, the right one 580–1084, y 34–658; the spine is at 550. */

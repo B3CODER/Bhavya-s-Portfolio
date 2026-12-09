@@ -66,7 +66,7 @@ export function initStack() {
   function render(i, dir) {
     const c = STACK[i];
     const first = cur < 0; // first render happens before the intro: leave the big number hidden
-    gsap.to(stage, { backgroundColor: c.c, duration: 1.9, ease: 'power1.inOut', overwrite: true });
+    gsap.to(stage, { backgroundColor: c.c, duration: PHONE ? 0.6 : 1.9, ease: 'power1.inOut', overwrite: true });
     stage.style.setProperty('--fg', c.f || '#f3e9da');
     setMarker(i);
     dotTo(i, 0.6);
@@ -101,8 +101,9 @@ export function initStack() {
   let settled = 0;
   const nearestIdx = (v) => snapPts.reduce((bi, p, k) => (Math.abs(p - v) < Math.abs(snapPts[bi] - v) ? k : bi), 0);
   const st = ScrollTrigger.create({
-    trigger: stage, start: 'top top', end: '+=' + LEN + '%', pin: true, scrub: true,
-    snap: {
+    trigger: stage, start: 'top top', end: '+=' + LEN + '%', pin: true, scrub: true, anticipatePin: 1,
+    // phones: no snapping (it fought the finger); the category still changes once the scroll rests
+    snap: PHONE ? false : {
       snapTo: (v) => { if (v > catAt(N - 1) + 0.004) return v; /* exit tail: never pull back */ let k = nearestIdx(v); if (!PHONE && Math.abs(k - settled) > 1) k = settled + Math.sign(k - settled); return snapPts[k]; },
       duration: { min: 0.45, max: 1 }, delay: 0.12, ease: 'sine.inOut',
       onComplete: (self) => { settled = nearestIdx(self.progress); },

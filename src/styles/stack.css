@@ -83,4 +83,8 @@
   .rail button span{font-size:13px;opacity:1}
   .rail button.on{transform:none;box-shadow:0 -2px 0 currentColor}
 }
-@media (max-width:899px){.stage::before{background:url(/img/wood-tile.webp) 0 0/1440px 800px}}
+@media (max-width:899px){
+  .stage::before{background:url(/img/wood-tile.webp) 0 0/1440px 800px;will-change:transform} /* its own layer: the colour change underneath does not repaint the wood */
+  .stage-in,.intro{transition-duration:.6s}
+  .bignum{transition-duration:.6s}
+}

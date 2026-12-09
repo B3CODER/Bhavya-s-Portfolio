@@ -2,8 +2,7 @@
 // Computers: a leather ring binder on the desk, one project per spread: the brief on the left page; the photo, the
 // sketch and a sticky note on the right one. The section pins, and each scroll step opens the strap, turns the page
 // and closes the strap again.
-// Phones: the same desk, held upright. The photo and the note on top, the brief under them and, if the
-// screen is tall enough, the sketch at the bottom. Reduced motion (and a phone on its side): the papers as a simple stack.
+// Phones: the same diary held upright, a notepad bound at the top; each page flips up over the rings. Reduced motion (and a phone on its side): the papers as a simple stack.
 import { gsap, ScrollTrigger, reduce } from '../env.js';
 import { scrollToY } from '../scroll.js';
 
@@ -208,8 +207,6 @@ const TOTAL = P.length;
   }
 
 
-  // phones: piles' spacing, first one, width; ruler: first mark and spacing
-  const UPRIGHT = { gap: 640, x0: 170, w: 430, rx: 45, rs: 62 };
   const PROPS = [
     '<div class="pencil" style="left:812px;top:560px;transform:rotate(-58deg)"><i class="eraser"></i><i class="ferrule"></i><i class="body"></i><i class="tip"></i></div>',
     '<div class="ring" style="left:890px;top:420px"></div>',
@@ -224,17 +221,6 @@ const TOTAL = P.length;
   const noteText = (p) => `<p><b>Hard part</b>${p.hard}</p><p><b>What worked</b>${p.won}</p>`;
   const head = (p, k) => `<div class="bh"><span class="${p.label ? "lb" : ""}">${p.label || "Project brief"}</span><span>${pad(k + 1)} / ${pad(TOTAL)}</span></div>
   <h3>${p.title}</h3><p class="kd">${p.kind}</p>`;
-  const pile = (p, k, L) => `
-  <div class="pile" style="left:${L.x0 + k * L.gap}px;--c:${p.c};--dk:${p.dk}">
-    <article class="brief"><i class="clip"></i>${head(p, k)}${points(p)}${tags(p)}</article>
-    <figure class="pol"><img src="/img/work/${p.id}.webp" alt="" width="360" height="240" draggable="false"><figcaption>${p.cap}</figcaption><i class="tp"></i></figure>
-    <div class="graph"><h6>how it works</h6>${sketch(p)}</div>
-    ${p.hard ? `<div class="sticky">${noteText(p)}</div>` : ""}
-    ${PROPS[k]}
-  </div>`;
-
-  // the sketch draws itself and the note is stuck on
-  const arriveOn = (el, delay = 0) => gsap.timeline({ delay }).add(drawSketch(gsap, $(".sk", el), { dur: 1.4 }), 0).fromTo($$(".sticky", el), { scale: 1.12, rotation: -9, autoAlpha: 0, y: -16 }, { scale: 1, rotation: -4, autoAlpha: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, 0.5);
 
   const heading = '<div class="d3-head"><h2>Projects</h2><p><span data-k></span><b data-n></b></p></div>';
   const ruler = (x, gap) => `<nav class="ruler">${P.map((p, k) => `<button data-k="${k}" style="left:${x + k * gap}px" aria-label="${p.n}"><small>${pad(k + 1)}</small>${p.n}</button>`).join("")}<i class="mk"></i></nav>`;
@@ -374,68 +360,116 @@ const TOTAL = P.length;
     return { refresh: apply, go, jump, get i() { return cur; }, enter: prepare, away(out) { away = out; } };
   }
 
-  // phones: the piles, side by side on the desk; the camera pans between them
-  function mountPiles(scene) {
-    const P2 = P, L = UPRIGHT;
+  // phones: the diary held upright, a notepad bound at the top. One project per page: the photo with its note, then
+  // the brief. Scrolling flips the page up over the rings (it bends, as on computers) and the next one is underneath.
+  function mountPad(scene) {
+    const page = (p, k) => `<div class="pp" style="--c:${p.c};--dk:${p.dk}">
+      <figure class="ppol"><img src="/img/work/${p.id}.webp" alt="" width="360" height="240" draggable="false"><figcaption>${p.cap}</figcaption><i class="tp"></i></figure>
+      ${p.hard ? `<div class="pst">${noteText(p)}</div>` : ""}
+      <div class="pbr">${head(p, k)}${points(p)}${tags(p)}</div></div>`;
     scene.innerHTML = `
   <div class="d3">
-    <div class="d3-track" style="width:${L.x0 * 2 + P2.length * L.gap}px"><div class="wood"></div>${P2.map((p, k) => pile(p, k, L)).join("")}</div>
-    <div class="d3-light"></div>
-    ${heading}${ruler(L.rx, L.rs)}
+    <div class="d3-track"><div class="wood"></div>
+      <div class="pad"><i class="pad-cover"></i>
+        <div class="pad-pages">${P.map(page).join("")}<i class="pad-cast"></i><div class="pad-leaf"></div></div>
+        <div class="pad-rings">${'<i></i>'.repeat(11)}</div>
+      </div>
+    </div>
+    <div class="d3-light"></div>${heading}
   </div>`;
-    const track = $(".d3-track", scene), piles = $$(".pile", scene), btns = $$(".ruler button", scene), mk = $(".ruler .mk", scene);
-    // where the camera stops, one per project (cy: the middle of the papers, set by layout())
-    const stops = piles.map((pl, p) => ({ p, cx: L.x0 + p * L.gap + L.w / 2, cy: 400 }));
-    // how tall the papers are with and without the sketch; the sketch goes under each project's brief
-    let bottoms = [];
+    const track = $(".d3-track", scene), pad = $(".pad", scene), pages = $$(".pp", scene), leaf = $(".pad-leaf", scene), cast = $(".pad-cast", scene);
+    const W = 400, K = 8; // page width, and the strips the turning page is cut into
+    let PH = 700, SH = PH / K;
+    // all pages are as tall as the longest one
     const measure = () => {
-      bottoms = piles.map((pl) => { const b = $(".brief", pl); const y = b.offsetTop + b.offsetHeight; pl.style.setProperty("--gy", `${y}px`); return y; });
-      const tall = Math.max(...bottoms) + 12;
-      return { tall, taller: tall + 196 };
+      pages.forEach((pg) => { pg.style.height = "auto"; pg.style.display = "flex"; }); // hidden pages measure 0
+      PH = Math.ceil(Math.max(...pages.map((pg) => pg.offsetHeight)));
+      pages.forEach((pg) => { pg.style.display = ""; });
+      SH = PH / K;
+      pages.forEach((pg) => { pg.style.height = PH + "px"; });
+      $(".pad-pages", scene).style.height = PH + "px";
+      strips = null; copies.length = 0; filled = -1;
+      return { tall: PH + 40, taller: PH + 40 };
     };
-    function layout(withSketch) {
-      scene.classList.toggle("no-sketch", !withSketch);
-      stops.forEach((st, k) => { st.cy = (bottoms[k] + (withSketch ? 208 : 12)) / 2; });
-      Object.assign(cam, { cx: stops[cur].cx, cy: stops[cur].cy });
+    let strips = null;
+    const build = () => {
+      leaf.innerHTML = Array.from({ length: K }, () => `<div class="ps" style="height:${SH + 0.6}px"><div class="f"></div><div class="b"></div><i></i></div>`).join("");
+      strips = $$(".ps", leaf).map((el) => ({ el, f: $(".f", el), veil: $("i", el) }));
+    };
+    // the front of the turning page: a copy of it, cut to each strip (made once per page)
+    const copies = [];
+    const copy = (k) => (copies[k] ??= strips.map((st, n) => { const cl = pages[k].cloneNode(true); cl.style.top = `${-n * SH}px`; return cl; }));
+    let filled = -1;
+    const fill = (k) => {
+      if (!strips) build();
+      if (filled === k) return;
+      filled = k;
+      const cp = copy(k);
+      strips.forEach((st, n) => st.f.replaceChildren(cp[n]));
+    };
+    // t: 0 = lying flat, 1 = flipped over the top; dir: which way it is going (the air holds the bottom edge back)
+    function bend(t, dir) {
+      const base = 180 * t, curl = 70 * Math.sin(2 * Math.PI * t) - dir * 26 * Math.sin(Math.PI * t);
+      const ang = (q) => Math.min(180, Math.max(0, base + curl * (q - 0.35) * 1.5));
+      let y = 0, z = 0;
+      strips.forEach((st, k) => {
+        const a = ang((k + 0.5) / K), r = (a * Math.PI) / 180;
+        st.el.style.transform = `translate3d(0,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateX(${a.toFixed(2)}deg)`;
+        st.veil.style.opacity = (0.3 * Math.sin(r)).toFixed(3);
+        y += SH * Math.cos(r); z += SH * Math.sin(r);
+      });
+      // it leaves over the top of the pad and is gone
+      leaf.style.opacity = t > 0.8 ? ((1 - t) / 0.2).toFixed(3) : "1";
+      cast.style.opacity = (0.55 * Math.sin(Math.PI * Math.min(1, t * 1.25))).toFixed(3);
     }
-    const cam = { cx: stops[0].cx, cy: stops[0].cy, s: 1 };
-    const apply = () => {
-      track.style.transform = `translate3d(${VIEW.w / 2}px,${VIEW.mid ?? VIEW.h / 2}px,0) scale(${cam.s}) translate3d(${-cam.cx}px,${-cam.cy}px,0)`;
-    };
-    let cur = 0, tl = null, arr = null;
     const mark = marker(scene);
-    const arrive = (i) => arriveOn(piles[i]);
+    const show = (top, under) => pages.forEach((pg, k) => pg.classList.toggle("on", k === top || k === under));
+    let pos = 0, vel = 0, want = 0, cur = 0, moving = false, away = false, shown = "";
+    function place() {
+      const k = Math.min(P.length - 2, Math.floor(pos)), t = pos - k;
+      const rest = t < 0.002 ? k : t > 0.998 ? k + 1 : -1;
+      if (rest < 0) { fill(k); bend(t, Math.max(-1, Math.min(1, vel / 0.7))); }
+      const key = rest < 0 ? `${k}+` : `${rest}`;
+      if (key !== shown) {
+        shown = key;
+        // turning: page k is drawn by the leaf, page k + 1 lies underneath
+        show(rest < 0 ? -1 : rest, rest < 0 ? k + 1 : -1);
+        leaf.style.display = rest < 0 ? "block" : "none";
+        if (rest >= 0) cast.style.opacity = "0";
+      }
+      const n = Math.round(pos);
+      if (n !== cur) { cur = n; mark(n); }
+    }
+    function step(time, ms) {
+      let dt = Math.min(0.05, ms / 1000);
+      const pull = away ? 8 : 4.2;
+      for (; dt > 0; dt -= 0.008) {
+        const d = Math.min(0.008, dt);
+        vel += (pull * pull * (want - pos) - 2 * pull * vel) * d;
+        vel = Math.max(-7, Math.min(7, vel));
+        pos = Math.max(0, Math.min(P.length - 1, pos + vel * d));
+      }
+      if (Math.abs(want - pos) < 0.0025 && Math.abs(vel) < 0.03) { pos = want; vel = 0; moving = false; gsap.ticker.remove(step); }
+      place();
+    }
     function go(i) {
-      if (i === cur || i < 0 || i >= stops.length) return;
-      if (tl) tl.progress(1);
-      if (arr) arr.progress(1);
-      const n = Math.abs(i - cur), D = 0.85 + 0.12 * n;
-      const to = stops[i];
-      cur = i;
-      mark(to.p);
-      tl = gsap.timeline().to(cam, { cx: to.cx, cy: to.cy, duration: D, ease: "power2.inOut", onUpdate: apply }, 0).to(cam, { s: n > 1 ? 0.62 : 0.78, duration: D / 2, ease: "power2.out", onUpdate: apply }, 0).to(cam, { s: 1, duration: D / 2, ease: "power2.inOut", onUpdate: apply }, D / 2).to(mk, { left: L.rx + to.p * L.rs, duration: D, ease: "power2.inOut" }, 0).call(() => {
-        arr = arrive(to.p);
-      }, null, D - 0.35);
+      if (i === want || i < 0 || i >= P.length) return;
+      want = i;
+      if (moving) return;
+      moving = true;
+      gsap.ticker.add(step);
     }
-    function jump(i) {
-      if (tl) tl.progress(1);
-      cur = i;
-      Object.assign(cam, { cx: stops[i].cx, cy: stops[i].cy, s: 1 });
-      gsap.set(mk, { left: L.rx + i * L.rs });
-      mark(i);
-      apply();
-    }
-    btns.forEach((b) => b.addEventListener("click", () => go(+b.dataset.k)));
-    apply();
+    function jump(i) { gsap.ticker.remove(step); pos = want = i; vel = 0; moving = false; place(); }
+    const apply = () => {
+      track.style.transform = "none";
+      pad.style.left = `${(VIEW.w - W) / 2}px`;
+      pad.style.top = `${(VIEW.mid ?? VIEW.h / 2) - PH / 2 + 14}px`;
+    };
+    place();
     mark(0);
-    gsap.set(mk, { left: L.rx });
-    return { measure, layout, refresh: () => apply(), go, jump, get i() {
-      return cur;
-    }, enter() {
-      if (tl) tl.progress(1);
-      if (arr) arr.progress(1);
-      arr = arrive(cur);
-    } };
+    return { measure, layout() {}, refresh: apply, go, jump, get i() { return cur; },
+      enter: () => (window.requestIdleCallback || setTimeout)(() => { if (!strips) build(); P.forEach((p, k) => k < P.length - 1 && copy(k)); }),
+      away(out) { away = out; } };
   }
 
 
@@ -465,7 +499,7 @@ export function initWork() {
   section.classList.toggle('is-phone', phone);
 
   section.classList.add('is-desk');
-  const api = phone ? mountPiles(scene) : mountBook(scene);
+  const api = phone ? mountPad(scene) : mountBook(scene);
   const N = P.length;
 
   // scale the 1440 x 800 design to the screen; the scene grows to fill any extra width/height (no letterbox)
@@ -473,11 +507,9 @@ export function initWork() {
     const W = stage.clientWidth, H = stage.clientHeight;
     // phones: the papers fit between the header with the heading (top) and the ruler (bottom); the sketch is left out
     // where it would make the text too small to read
-    const top = 106, bottom = 74, room = H - top - bottom;
+    const top = 106, bottom = 26, room = H - top - bottom;
     const size = phone ? api.measure() : {};
-    const full = room / size.taller >= 0.8;
-    const k = phone ? Math.min(W / 430, room / (full ? size.taller : size.tall)) : Math.min(W / 1540, H / 820); // computers: room for the pencil and the pen beside the binder
-    if (phone) api.layout(full);
+    const k = phone ? Math.min(W / 430, room / size.tall) : Math.min(W / 1540, H / 820); // computers: room for the pencil and the pen beside the binder
     VIEW.w = W / k; VIEW.h = H / k;
     if (phone) { VIEW.mid = (top + room / 2) / k; scene.style.setProperty('--u', 1 / k); }
     Object.assign(scene.style, { width: VIEW.w + 'px', height: VIEW.h + 'px', transform: `scale(${k})` });
@@ -489,7 +521,7 @@ export function initWork() {
   // pinned: one scroll step per project, scrolling up goes back
   let entered = false;
   const st = ScrollTrigger.create({
-    trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (N - 1) * (phone ? 0.7 : 0.9), pin: true, invalidateOnRefresh: true,
+    trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (N - 1) * (phone ? 0.8 : 0.9), pin: true, anticipatePin: 1, invalidateOnRefresh: true,
     onEnter: () => { if (!entered) { entered = true; api.enter(); } },
     onUpdate(self) { const i = Math.round(self.progress * (N - 1)); api.go(i); },
     onToggle(self) { api.away?.(!self.isActive); }, // scrolled past: the book finishes turning quickly
