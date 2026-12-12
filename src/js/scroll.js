@@ -45,7 +45,7 @@ function initSectionLinks() {
     const head = bar.closest('.nav');
     const under = links.map((a) => a.hash).filter((h, i) => targets[i] && topOf(targets[i]) <= scrollY + 30).pop();
     head.classList.toggle('bar', scrollY > hero.offsetHeight - 60);
-    head.classList.toggle('light', under === '#exp' || under === '#contact');
+    head.classList.toggle('light', under === '#exp' || under === '#work' || under === '#contact');
     const probe = scrollY + innerHeight * 0.4;
     let cur = 0;
     targets.forEach((t, i) => { if (t && topOf(t) <= probe) cur = i; });

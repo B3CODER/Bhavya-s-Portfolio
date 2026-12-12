@@ -1,7 +1,8 @@
 /* ---------- last section: let's connect (src/js/footer.js) ----------
-   Espresso ground, a sand card with an orange hand-drawn checklist of links and a hand-drawn frame that draws a
-   doodle for the hovered link; sand line doodles around it, a scrolling line and a handwritten sign-off. */
-.ct{position:relative;overflow:hidden;background:var(--sand);color:var(--ink);display:grid;justify-items:center;
+   The same paper as Experience and Projects, opened by an ink rule; the card is a sheet of aged paper with torn edges, taped
+   down at the top, with an orange hand-drawn checklist of links and a hand-drawn frame that draws a doodle for the
+   hovered link; ink doodles around it and a red seal. */
+.ct{position:relative;overflow:hidden;background:url(/img/paper-tile.webp) 0 0/1280px 640px #f2e9d8;color:var(--ink);display:grid;justify-items:center;
   padding-block:clamp(90px,12vh,140px) calc(36px + env(safe-area-inset-bottom, 0px));
   padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px));gap:clamp(40px,6vh,70px)}
 .ct-dd{position:absolute;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.9;pointer-events:none}
@@ -12,48 +13,90 @@
 .d-map{right:7%;top:13%;width:clamp(150px,13vw,210px);stroke-width:3.4;transform:rotate(6deg)}
 .d-tv{left:7%;bottom:9%;width:clamp(160px,14vw,230px);stroke-width:4.2;transform:rotate(-4deg)}
 .d-bird2{right:7%;bottom:18%;width:clamp(80px,9vw,140px)}
-.ct-card{position:relative;z-index:1;width:min(760px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:24px;
-  background:#fbf7ef;color:var(--orange);border-radius:26px;padding:clamp(22px,3vw,32px);box-shadow:0 22px 44px -26px rgba(42,26,16,.45),0 0 0 1px rgba(42,26,16,.06)}
+/* ink and red like the Projects drawings: --orange is the ink here, the red is for the ticks, the button and the bubble */
+.ct-card{--orange:#3a2a22;--red:#b3261a;position:relative;z-index:1;width:min(880px,100%);display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  align-items:center;gap:clamp(22px,3vw,34px);color:var(--orange);padding:clamp(26px,3.2vw,36px)}
+/* the rule that opens the section */
+/* the sheet: paper texture, darker towards its edges, torn by the #deckle filter (index.html), with its shadow on the desk paper */
+.ct-card::before{content:"";position:absolute;inset:0;z-index:-1;background:#f6eedc url(/img/contact/paper.webp) 50%/cover;
+  box-shadow:inset 0 0 56px rgba(150,100,40,.2),inset 0 0 7px rgba(120,80,30,.28);
+  filter:url(#deckle) drop-shadow(0 16px 16px rgba(60,35,10,.26)) drop-shadow(0 2px 2px rgba(60,35,10,.2))}
+/* two strips of masking tape over the top corners */
+.ct-tape{position:absolute;z-index:2;top:2px;width:clamp(84px,9vw,116px);height:30px;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(110,80,30,.08)),rgba(219,201,152,.82);
+  box-shadow:0 1px 3px rgba(60,40,10,.22),inset 0 0 0 1px rgba(150,120,60,.12);
+  clip-path:polygon(2% 0,98% 0,100% 14%,97.5% 30%,100% 46%,97% 62%,99.5% 78%,97.5% 100%,2.5% 100%,0 84%,3% 68%,.5% 52%,3% 36%,0 20%)}
+.ct-tape.l{left:-30px;transform:rotate(-36deg)}
+.ct-tape.r{right:-30px;transform:rotate(36deg)}
 
-.ct-title{font:400 clamp(30px,3.4vw,40px)/1 var(--serif);letter-spacing:-.01em;color:var(--orange);padding-block:16px;border-block:1.5px solid var(--orange);margin-bottom:6px}
+.ct-title{font:400 clamp(40px,4.2vw,54px)/1 "Caveat Brush",cursive;color:var(--orange);padding-block:16px;border-block:1.5px solid var(--orange);margin-bottom:6px}
 .ct-rows{list-style:none;margin:0;padding:0}
 .ct-rows li{border-bottom:1.5px dashed color-mix(in srgb,var(--orange) 55%,transparent)}
 .ct-rows a{display:flex;align-items:center;gap:14px;padding:13px 2px;text-decoration:none;color:var(--orange);font:400 21px/1.1 var(--hand);transition:transform .3s}
 .ct-rows a:hover,.ct-rows a.on{transform:translateX(4px)}
 .ct-rows a:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
 .ct-box{flex:none;width:22px;height:22px;border:2px solid var(--orange);border-radius:3px;display:grid;place-items:center}
-.ct-box svg{width:20px;height:20px;fill:none;stroke:var(--orange);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:31;opacity:0;transition:stroke-dashoffset .35s ease,opacity .1s}
+.ct-box svg{width:20px;height:20px;fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:31;opacity:0;transition:stroke-dashoffset .35s ease,opacity .1s}
 .ct-rows a.on .ct-box svg,.ct-rows a:focus-visible .ct-box svg{stroke-dashoffset:0;opacity:1}
-.ct-btn{align-self:center;display:inline-block;margin-top:26px;padding:10px 26px;border:2px solid var(--orange);border-radius:6px 9px 7px 10px;
+.ct-btn{align-self:center;display:inline-block;margin-top:26px;padding:10px 26px;border:2px solid var(--red);color:var(--red);border-radius:6px 9px 7px 10px;
   font:400 20px/1 var(--hand);color:var(--orange);text-decoration:none;transform:rotate(-1deg);transition:background .3s,color .3s}
 /* let's chat!: the form inside the hand-drawn frame */
-.ct-frame.open .ct-pic{display:none}
+.ct-frame.open .ct-cv{display:none}
 .ct-card.wide{width:min(920px,max(760px,57vw),100%);grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:32px}
-.ct-frame.open .ct-border path{vector-effect:non-scaling-stroke;stroke-dasharray:none!important}
-.ct-form textarea{min-height:200px;overflow:hidden;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
-.ct-form textarea.full{overflow-y:auto}
-.ct-form{position:relative;display:grid;padding:44px 40px 46px;color:var(--ink)}
-.ct-form[hidden]{display:none}
-.ct-form label{font:400 22px/1.2 var(--hand);color:#a3530c}
-.ct-form :is(input,textarea){width:100%;margin:5px 0 16px;padding:11px 14px;border:1.5px solid color-mix(in srgb,var(--orange) 60%,transparent);border-radius:6px 8px 5px 9px;background:#fff;color:var(--ink);font:400 17px/1.5 var(--body);resize:none;box-sizing:border-box}
-.ct-form :is(input,textarea):focus{outline:2px solid var(--orange);outline-offset:0;border-color:transparent}
-.ct-form .ct-trap{position:absolute;left:-9999px;width:1px}
-.ct-form button{justify-self:start;cursor:pointer;padding:9px 28px;border:2px solid var(--orange);border-radius:6px 9px 7px 10px;background:var(--orange);color:#fff;font:400 20px/1 var(--hand);transform:rotate(-1deg);transition:background .3s}
-.ct-form button:hover,.ct-form button:focus-visible{background:#a3530c;border-color:#a3530c}
-.ct-form button:disabled{opacity:.6;cursor:default}
-.ct-note{min-height:1.3em;margin:10px 0 0;font:500 15px/1.3 var(--body);color:#2f6b3a;overflow-wrap:anywhere}
-.ct-note.bad,.ct-note a{color:#a3200f}
 .ct-list{display:flex;flex-direction:column}
-.ct-btn:hover,.ct-btn:focus-visible{background:var(--orange);color:var(--sand);outline:none}
-.ct-frame{position:relative;min-height:260px}
-.ct-border{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--orange);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.ct-pic{position:absolute;inset:12%;width:76%;height:76%}
+.ct-btn:hover,.ct-btn:focus-visible{background:var(--red);color:#fbf3e4;outline:none}
+.ct-frame{position:relative;aspect-ratio:4/3;border-radius:2px;background:#efe4cc url(/img/contact/idle_b.webp) 50%/cover;
+  box-shadow:0 0 0 1px rgba(42,26,16,.55),0 0 0 5px #f4ecda,0 0 0 6.5px rgba(42,26,16,.4),0 3px 10px 4px rgba(90,60,20,.12)}
+.ct-card .ct-frame.open{aspect-ratio:auto;background:none;box-shadow:none;container-type:inline-size}
+.ct-form{position:relative;width:100%;height:max(334px,100cqw);color:#392213;isolation:isolate}
+.ct-form[hidden]{display:none}
+.ct-form::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/contact/letter.png) center/100% 100%;box-shadow:0 3px 9px #46260744}
+.ct-form label,.ct-form input,.ct-form textarea,.ct-form [type=submit]{position:absolute}
+.ct-form label[for=ctEmail]{left:15%;top:10%;font:italic max(16px,4.6cqw)/1.25 Georgia,serif}
+.ct-form label[for=ctMsg]{left:15%;top:19%;font:400 10cqw/1.2 Allura,"Segoe Script",var(--hand)}
+.ct-form :is(input,textarea){padding:0;margin:0;min-width:0;border:0;border-radius:0;background:transparent;color:#202944;font:400 max(16px,4.6cqw)/1.25 var(--hand);caret-color:var(--red)}
+.ct-form :is(input,textarea)::placeholder{font-family:Georgia,serif;font-style:italic;font-size:max(14px,3.8cqw);color:#695039;opacity:1}
+.ct-form :is(input,textarea):focus{outline:none;--rule:#973423}
+.ct-form #ctEmail{left:33%;width:47%;top:10%;border-bottom:1px solid var(--rule,#694d39aa)}
+.ct-form textarea{--line:max(22px,6.7cqw);left:16%;top:32%;width:66%;height:calc(6 * var(--line));line-height:var(--line);resize:none;overflow:auto;scrollbar-width:thin;scrollbar-color:#77492c transparent;background:linear-gradient(transparent calc(100% - 1px),var(--rule,#694d3988) 0) 0 0/100% var(--line) local}
+.ct-form .ct-trap{left:-9999px;width:1px}
+.ct-form [type=submit]{bottom:11%;right:17%;display:flex;align-items:center;justify-content:center;gap:1.5cqw;min-width:29%;height:13%;padding:0 2cqw;border:5px solid #ffe9be;outline:1px solid #e7b079;outline-offset:-7px;background:linear-gradient(115deg,#a3200beb,#c43717db),url(/img/contact/paper.webp) center/cover;color:#fff2cf;font:400 max(17px,5.4cqw)/1 Georgia,serif;cursor:pointer;transform:rotate(-1deg);transition:transform .2s,filter .2s;mask:radial-gradient(circle at 50% 0,transparent 2px,#000 2.5px) top/9px 51% repeat-x,radial-gradient(circle at 50% 100%,transparent 2px,#000 2.5px) bottom/9px 51% repeat-x}
+.ct-form [type=submit] svg{width:6cqw;stroke:currentColor;stroke-width:1.6;fill:none}
+.ct-form [type=submit]:is(:hover,:focus-visible){filter:brightness(.8);transform:rotate(2deg) scale(1.05)}
+.ct-form [type=submit]:disabled{cursor:wait;font-size:max(16px,4cqw)}
+.ct-form [type=submit]:disabled svg{display:none}
+.ct-note{position:absolute;bottom:18%;width:100%;margin:0;text-align:center;font:400 max(18px,5cqw)/1.2 var(--hand)}
+.ct-note.bad:not(:empty){bottom:8%;left:12%;width:38%;background:#ffebc9;color:#8d1d10;font:14px/1.15 Georgia,serif;overflow-wrap:anywhere}
+.ct-note a{color:inherit;text-decoration:underline}
+.ct-envelope{display:none}
+.ct-form.sent> :not(.ct-x,.ct-note,.ct-envelope){visibility:hidden}
+.ct-form.sent::before{opacity:0}
+.ct-form.sent .ct-envelope{display:grid;place-items:center;position:absolute;inset:22% 10% 27%;background:linear-gradient(33deg,#52614388 49%,#302710 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(-33deg,#52614388 49%,#302710 50%,transparent 51%) right/50% 100% no-repeat,#87916d url(/img/contact/paper.webp) center/cover;background-blend-mode:normal,normal,multiply;box-shadow:0 4px 10px #35200866}
+.ct-envelope b{transform:rotate(-12deg);font:7cqw/1 "IM Fell English SC",Georgia,serif;text-transform:uppercase;color:#a02210;background:#ffecca;border:4px double;padding:.15em .45em}
+@media(prefers-reduced-motion:no-preference){
+ .ct-form:not(.sent)::before{animation:letterOpen .75s ease-out}
+ .ct-form.sent::before{animation:letterFold .65s ease-in forwards}
+ .ct-envelope{animation:letterOpen .45s .4s both}
+ .ct-envelope b,.ct-form.sent .ct-note{animation:letterStamp .3s .85s both}
+}
+@keyframes letterOpen{from{opacity:0;transform:translateY(10%) scale(.92);filter:grayscale(1)}45%{opacity:1;filter:grayscale(1)}}
+@keyframes letterFold{from{opacity:1}80%{opacity:1}to{transform:perspective(600px) rotateX(75deg) scale(.7);opacity:0}}
+@keyframes letterStamp{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
+/* each link's own picture is painted here over the idle one (src/js/footer.js) */
+.ct-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;opacity:0;transition:opacity .35s}
+.ct-cv.on{opacity:1}
 .ct-seal{margin-top:-26px;margin-bottom:26px;width:clamp(110px,9vw,136px);aspect-ratio:1;overflow:visible;transform:rotate(-7deg)}
 .ct-seal g{color:#b3261a;filter:url(#sealInk)}
 .ct-seal rect{fill:currentColor;stroke:currentColor}
 .ct-seal rect + rect{fill:none;stroke:#f2e9d8}
 .ct-seal text{fill:#f2e9d8;font:400 25px var(--serif);text-anchor:middle;letter-spacing:.04em}
 @media (max-width:899px){.ct{padding-block:176px 60px}.ct .ct-dd{display:block}.d-press{left:10%;top:74px;width:56px}.d-map{right:9%;top:84px;width:104px}.d-tv{left:6%;bottom:26px;width:92px}.d-bird2{right:8%;bottom:34px;width:56px}}
-@media (max-width:720px){.ct-card,.ct-card.wide{grid-template-columns:minmax(0,1fr)}.ct-form{padding:42px 26px 44px}.ct-frame{min-height:200px}}
+@media (max-width:720px){.ct-card,.ct-card.wide{grid-template-columns:minmax(0,1fr)}.ct-card.wide{padding-inline:12px}.ct-frame{min-height:200px}}
 @media (prefers-reduced-motion:reduce){.ct.drawn .drips path{animation:none}}
 
+
+/* the cross that closes the chat */
+.ct-form .ct-x{position:absolute;top:3%;right:11%;z-index:2;width:36px;height:36px;padding:8px;border:0;border-radius:50%;background:none;color:var(--orange);cursor:pointer;transition:transform .25s,color .2s}
+.ct-form .ct-x svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.ct-form .ct-x:hover{color:var(--red);transform:rotate(90deg)}
+.ct-form .ct-x:focus-visible{outline:2px solid var(--red);outline-offset:2px}

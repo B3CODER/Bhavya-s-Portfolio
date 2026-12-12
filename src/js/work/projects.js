@@ -1,5 +1,5 @@
-// Project names on the hero shelf notebooks, in the same order as the desk (work.js).
-// The shelf has room for five; the sixth project (open source) is only on the desk.
+// Project names on the hero shelf notebooks, in the same order as the Projects boards (work.js).
+// The shelf has room for five; the sixth project (open source) is only in the Projects section.
 export const PROJECTS = [
   { n: 'call agent', c: 'AI customer service voice agent' },
   { n: 'voice rag', c: 'Conversational voice RAG assistant' },

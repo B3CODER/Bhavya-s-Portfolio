@@ -16,7 +16,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Patrick+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600;800&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Allura&family=Patrick+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600;800&family=Instrument+Serif:ital@0;1&family=Caveat+Brush&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
 </head>
 <body>
 
@@ -78,7 +78,6 @@
   <div class="stage" id="stage" aria-label="Tech stack">
     <div class="stage-top"><h2 class="stack-title">Tech Stack</h2><span class="stage-hint" aria-hidden="true">scroll ↓</span></div>
     <div class="cards" id="cards"></div>
-    <div class="cards-bar" aria-hidden="true"><i id="cardsBar"></i></div>
   </div>
   <!-- reduced motion (and a phone on its side): plain stacked list -->
   <div class="slist"><div class="in"><h2>Tech Stack</h2><div id="slist" class="slist-grid"></div></div></div>
@@ -90,16 +89,13 @@
   <ol class="xl"></ol>
 </section>
 
-<!-- ============ Work: list + preview card ============ -->
-<section class="work" id="work">
-  <!-- "Left on the desk": each project is the pile it left behind (src/js/work/work.js) -->
-  <div class="pd-stage" id="pdStage"><div class="pd-scene" id="pdScene"></div></div>
-</section>
+<!-- ============ Projects: wooden boards on old paper, built by src/js/work/work.js ============ -->
+<section class="pj" id="work" aria-label="Projects"></section>
 </main>
 
 <!-- ============ Footer ============ -->
-<footer class="ct grain" id="contact">
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.35" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></svg>
+<footer class="ct" id="contact">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.35" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter><filter id="deckle" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="4" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   <!-- hand-drawn doodles around the card (decoration) -->
   <svg class="ct-dd d-press" viewBox="0 0 120 200" aria-hidden="true" filter="url(#chalk)"><path d="M38 22c14-6 34-6 46 0"/><path d="M40 22l2 96c10 4 30 4 40 0l2-96"/><path d="M48 22v-8c8-4 20-4 28 0v8"/><path d="M50 44c-4 4-4 10 0 12M50 62c-4 4-4 10 0 12M50 80c-4 4-4 10 0 12"/><path d="M20 118c10-8 72-8 84 0 4 6-4 10-12 10H32c-10 0-16-4-12-10z"/><path d="M26 124c14 8 58 8 72 0"/><g class="drips"><path d="M48 146c-3 6-3 12 0 14 3-2 3-8 0-14z"/><path d="M62 146c-3 6-3 12 0 14 3-2 3-8 0-14z"/><path d="M76 146c-3 6-3 12 0 14 3-2 3-8 0-14z"/></g></svg>
   <svg class="ct-dd d-map" filter="url(#chalk)" viewBox="0 0 220 150" aria-hidden="true"><path d="M10 40l44-14 46 12 46-18 50 12 14 84-50-8-48 20-46-14-44 16z"/><path d="M54 26l8 86M100 38l-2 88M146 20l6 88M196 32l4 76" stroke-width="2.2"/><path d="M26 56l14-4M28 66l10-2M66 50l16 4M114 56l14-2M160 42l18 4M160 52l12 2" stroke-width="2.4"/><path d="M60 78c8-10 22-12 28-2 8 2 8 12 0 16-6 8-20 8-26 0-6-2-8-10-2-14z"/><path d="M122 92c6-10 18-8 20 0 10 0 12 12 2 14h-20c-8 0-8-10-2-14z"/><path d="M160 74c6 2 10 8 18 8"/><path d="M20 104c8 4 16 2 22-4"/></svg>
@@ -107,6 +103,7 @@
   <svg class="ct-dd d-bird2" filter="url(#chalk)" viewBox="0 0 120 130" aria-hidden="true"><path d="M24 40c4-20 30-26 40-6 14 10 26 30 30 50l18 30-26-20c-24 4-50-6-58-30z"/><circle cx="36" cy="34" r="2.5"/><path d="M22 38l-12 2 12 4"/><path d="M52 62c10 6 22 6 30 2"/><path d="M44 96l-6 10M56 98l2 10M36 108h28"/></svg>
 
   <div class="ct-card">
+    <i class="ct-tape l" aria-hidden="true"></i><i class="ct-tape r" aria-hidden="true"></i>
     <div class="ct-list">
       <h2 class="ct-title">Let's connect</h2>
       <ul class="ct-rows">
@@ -117,15 +114,16 @@
       <a class="ct-btn" id="ctChat" href="#contact">let's chat!</a>
     </div>
     <div class="ct-frame" id="ctFrame">
-      <svg class="ct-border" aria-hidden="true" viewBox="0 0 300 280" preserveAspectRatio="none"><path d="M18 14c80-6 180-4 266 4 6 4 6 10 6 18 2 70 0 150-4 220-4 8-10 10-18 10-80 2-170 2-246-2-8-2-12-8-12-16-2-74-2-150 0-222 0-6 4-10 8-12z"/></svg>
-      <svg class="ct-pic" id="ctPic" aria-hidden="true" viewBox="0 0 200 180"></svg>
+      <canvas class="ct-cv" width="1040" height="780" aria-hidden="true"></canvas>
       <form class="ct-form" id="ctForm" hidden>
-        <label for="ctEmail">Your email</label>
-        <input id="ctEmail" name="email" type="email" autocomplete="email" maxlength="200" required>
-        <label for="ctMsg">Message</label>
-        <textarea id="ctMsg" name="message" rows="7" data-lenis-prevent maxlength="5000" required></textarea>
+        <button type="button" class="ct-x" aria-label="Close the chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5c4 3.6 8 7.4 12 11.2M15.6 4.2c-3.8 3.9-7.6 7.7-11.4 11.6"/></svg></button>
+        <label for="ctEmail">From</label>
+        <input id="ctEmail" placeholder="your@email.com" name="email" type="email" autocomplete="email" maxlength="200" required>
+        <label for="ctMsg">Dear Bhavya,</label>
+        <textarea id="ctMsg" aria-label="Message" placeholder="Write your message here…" name="message" rows="6" maxlength="5000" required></textarea>
         <input class="ct-trap" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit">send</button>
+        <button type="submit"><svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="30" height="20" rx="1"/><path d="M2 2l14 11L30 2M2 20l10-10m8 0 10 10"/></svg><span>Send</span></button>
+        <div class="ct-envelope" aria-hidden="true"><b>Sent</b></div>
         <p class="ct-note" role="status"></p>
       </form>
     </div>

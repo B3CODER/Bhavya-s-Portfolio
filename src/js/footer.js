@@ -1,5 +1,8 @@
-// Last section: a "let's connect" card. Hovering (or focusing) a row ticks its hand-drawn checkbox and the
-// big hand-drawn frame on the right draws a matching doodle. Doodles around the card draw in on scroll.
+// Last section: a "let's connect" card with a picture on the sheet, drawn like an old engraving from a modern photo.
+// It comes in as old ink, brushed on, and then turns colourful as watercolour spreads over it: first the desk (laptop,
+// phone with a chat, coffee) when the card comes on screen, then each link's own picture when its row is hovered or
+// focused (LinkedIn: a handshake; GitHub: a laptop with code; Resume: Collier's letter rack). On touch screens, with no
+// hover, the pictures take turns while the card is on screen. Doodles around the card draw in on scroll.
 import { gsap, ScrollTrigger, reduce } from './env.js';
 
 // where the messages go (kept in two halves so that spam robots reading the page do not find it)
@@ -8,44 +11,111 @@ const EMAIL = ['bhavya312003', 'gmail.com'].join('@');
 // first message only brings an "Activate" email; after that link is clicked, messages arrive.
 const SEND_TO = `https://formsubmit.co/ajax/${EMAIL}`;
 
-const P = 'fill="none" stroke="#d0731b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"';
-const PICS = {
-  idle: `<path d="M60 120c10 14 70 14 80 0" ${P}/><circle cx="72" cy="78" r="4" ${P}/><circle cx="128" cy="78" r="4" ${P}/><path d="M40 40c20-16 100-16 120 0" ${P}/>`,
-  // LinkedIn: the rounded "in" tile
-  linkedin: `<rect x="40" y="30" width="120" height="120" rx="22" ${P}/><path d="M70 82v44" ${P}/><circle cx="70" cy="62" r="5" ${P}/><path d="M96 126V82M96 102c2-14 10-21 20-21s18 7 18 21v24" ${P}/>`,
-  // GitHub: a git history — main line of commits with a branch that splits off and merges back
-  github: `<path d="M56 26v128" ${P}/><circle cx="56" cy="40" r="9" ${P}/><circle cx="56" cy="140" r="9" ${P}/><path d="M56 62c0 20 30 18 60 22" ${P}/><circle cx="126" cy="86" r="9" ${P}/><path d="M126 96c0 22-30 22-62 30" ${P}/><path d="M150 52h20M150 64h12M150 112h20M150 124h14" ${P}/>`,
-  // Resume: a page with a photo, a name line and text lines
-  resume: `<path d="M52 20h74l24 24v116H52z" ${P}/><path d="M126 20v24h24" ${P}/><circle cx="80" cy="64" r="13" ${P}/><path d="M102 58h32M102 70h22" ${P}/><path d="M70 100h64M70 116h64M70 132h44" ${P}/>`,
-};
+const IMG = '/img/contact/';
+const FILE = { idle: 'idle', linkedin: 'in', github: 'gh', resume: 'cv' }; // <file>_a.webp = the old ink, <file>_b.webp = hand-coloured
+const CW = 1040, CH = 780;
+const clamp = (v) => Math.min(1, Math.max(0, v));
 
 export function initFooter() {
   const ct = document.getElementById('contact');
   if (!ct) return;
-  const pic = document.getElementById('ctPic');
   const rows = [...ct.querySelectorAll('.ct-rows a')];
-  let cur = '';
-  const draw = (k) => {
-    if (k === cur) return;
-    cur = k;
-    pic.innerHTML = PICS[k];
-    if (reduce) return;
-    gsap.fromTo(pic.querySelectorAll('path,circle'), { strokeDasharray: 1, strokeDashoffset: 1 },
-      { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08 });
-  };
-  draw('idle');
+  const frame = document.getElementById('ctFrame');
+  const cv = frame.querySelector('.ct-cv'), x = cv.getContext('2d');
 
+  // the pictures load as the reader gets near the end of the page
+  const img = (f) => { const im = new Image(); im.src = IMG + f; im.ready = im.decode().catch(() => {}); return im; };
+  let pics = null;
+  const load = () => pics || (pics = { blank: img('blank.webp'), ...Object.fromEntries(Object.entries(FILE).map(([k, f]) => [k, { a: img(f + '_a.webp'), b: img(f + '_b.webp') }])) });
+  new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '100% 0px' }).observe(ct);
+
+  // the ink goes on with a dry brush, row by row
+  const brush = document.createElement('canvas'); brush.width = 160; brush.height = 200;
+  {
+    const c = brush.getContext('2d'); let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 200; i += 2) { const e = Math.sin((i / 200) * Math.PI); if (e < 0.25 && rnd() < 0.5) continue; const a = rnd() * 36, b = 124 + rnd() * 36; c.globalAlpha = 0.6 + rnd() * 0.4; c.fillRect(a, i, b - a, 2.6); }
+  }
+  const PATH = []; for (let i = 0; i < 6; i++) { const y = 66 + i * 130; PATH.push(i % 2 ? [1100, y - 26] : [-60, y - 26], i % 2 ? [-60, y + 32] : [1100, y + 32]); }
+  const SEG = PATH.map((p, i) => (i ? Math.hypot(p[0] - PATH[i - 1][0], p[1] - PATH[i - 1][1]) : 0)), TOT = SEG.reduce((a, b) => a + b);
+  const tmp = document.createElement('canvas'); tmp.width = CW; tmp.height = CH; const t = tmp.getContext('2d');
+  const inked = (im, p) => {
+    t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, CW, CH);
+    const L = p * TOT; let s = 0;
+    for (let i = 1; i < PATH.length; i++) {
+      const A = PATH[i - 1], B = PATH[i], n = Math.min(SEG[i], L - s); if (n <= 0) break;
+      t.save(); t.translate(A[0], A[1]); t.rotate(Math.atan2(B[1] - A[1], B[0] - A[0]));
+      for (let d = 0; d < n; d += 28) t.drawImage(brush, d - 80, -100);
+      t.drawImage(brush, n - 80, -100); t.restore(); s += SEG[i];
+    }
+    t.globalCompositeOperation = 'source-in'; t.drawImage(im, 0, 0, CW, CH); x.drawImage(tmp, 0, 0);
+  };
+  // then the colour spreads from the middle like wet paint, unevenly (a blurred noise field sets where it reaches first)
+  const FW = 130, FH = 98, field = new Float32Array(FW * FH);
+  {
+    const n = document.createElement('canvas'); n.width = 14; n.height = 11; const nc = n.getContext('2d'), d = nc.createImageData(14, 11);
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.random() * 255; d.data[i + 3] = 255; }
+    nc.putImageData(d, 0, 0);
+    const big = document.createElement('canvas'); big.width = FW; big.height = FH; const bc = big.getContext('2d'); bc.imageSmoothingQuality = 'high'; bc.drawImage(n, 0, 0, FW, FH);
+    const v = bc.getImageData(0, 0, FW, FH).data;
+    for (let y = 0; y < FH; y++) for (let k = 0; k < FW; k++) field[y * FW + k] = 0.62 * Math.hypot((k - FW / 2) / (FW / 2), (y - FH / 2) / (FH / 2)) / 1.414 + 0.38 * (v[(y * FW + k) * 4] / 255);
+  }
+  const mask = document.createElement('canvas'); mask.width = FW; mask.height = FH; const mc = mask.getContext('2d'), md = mc.createImageData(FW, FH);
+  const coloured = (im, q) => {
+    for (let i = 0; i < field.length; i++) md.data[i * 4 + 3] = clamp((q * 1.25 - field[i]) * 7) * 255;
+    mc.putImageData(md, 0, 0);
+    t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, CW, CH); t.drawImage(im, 0, 0, CW, CH);
+    t.globalCompositeOperation = 'destination-in'; t.drawImage(mask, 0, 0, CW, CH); x.drawImage(tmp, 0, 0);
+  };
+
+  // the frame's own background is the finished desk picture; the canvas covers it with blank paper until the desk has played
+  let cur = '', raf = 0, intro = false;
+  if (!reduce) { cv.classList.add('on'); load().blank.ready.then(() => { if (!cur) x.drawImage(pics.blank, 0, 0, CW, CH); }); }
+  const show = (k) => {
+    if (k === cur) return;
+    cur = k; cancelAnimationFrame(raf);
+    if (k === 'idle' && intro) { cv.classList.remove('on'); return; } // back to the finished desk underneath
+    intro = true;
+    const p = load()[k], blank = pics.blank;
+    Promise.all([p.a.ready, p.b.ready, blank.ready]).then(() => {
+      if (cur !== k) return;
+      cv.classList.add('on');
+      if (reduce) { x.drawImage(p.b, 0, 0, CW, CH); return; }
+      const t0 = performance.now();
+      const step = (now) => {
+        const s = (now - t0) / 2000; // 0..1: ink for the first half, colour for the second
+        x.drawImage(blank, 0, 0, CW, CH);
+        const a = clamp(s / 0.48); if (a >= 1) x.drawImage(p.a, 0, 0, CW, CH); else inked(p.a, 1 - (1 - a) ** 2);
+        const b = clamp((s - 0.5) / 0.5); if (b > 0) coloured(p.b, b);
+        if (s < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+  };
+
+  const pick = (k) => { rows.forEach((r) => r.classList.toggle('on', r.dataset.k === k)); show(k); };
   rows.forEach((a) => {
-    const on = () => { rows.forEach((r) => r.classList.toggle('on', r === a)); draw(a.dataset.k); };
-    a.addEventListener('pointerenter', on);
-    a.addEventListener('focus', on);
+    a.addEventListener('pointerenter', () => pick(a.dataset.k));
+    a.addEventListener('focus', () => pick(a.dataset.k));
   });
-  ct.querySelector('.ct-card').addEventListener('pointerleave', () => { rows.forEach((r) => r.classList.remove('on')); draw('idle'); });
+  ct.querySelector('.ct-card').addEventListener('pointerleave', () => pick('idle'));
+  new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (!cur) show('idle'); } }, { threshold: 0.45 }).observe(frame);
+  // touch screens: the pictures take turns while the card is on screen
+  if (matchMedia('(hover: none)').matches) {
+    const order = ['linkedin', 'github', 'resume', 'idle']; let n = -1, timer = 0;
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = setInterval(() => { if (!frame.classList.contains('open')) pick(order[(n = (n + 1) % order.length)]); }, 3800);
+    }, { threshold: 0.5 }).observe(frame);
+  }
 
   // let's chat! The hand-drawn frame becomes a small form: their email, their message, send.
-  const chat = document.getElementById('ctChat'), frame = document.getElementById('ctFrame'), form = document.getElementById('ctForm');
-  const note = form.querySelector('.ct-note'), send = form.querySelector('button');
+  const chat = document.getElementById('ctChat'), form = document.getElementById('ctForm');
+  const note = form.querySelector('.ct-note'), send = form.querySelector('button[type=submit]');
   chat.setAttribute('role', 'button');
+  chat.setAttribute('aria-controls', form.id);
+  chat.addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); chat.click(); }
+  });
   chat.setAttribute('aria-expanded', 'false');
   chat.addEventListener('click', (e) => {
     e.preventDefault();
@@ -56,28 +126,31 @@ export function initFooter() {
     ct.querySelector('.ct-card').classList.toggle('wide', open);
     ScrollTrigger.refresh();
     if (!open) return;
-    grow();
-    if (!reduce) gsap.from(form, { y: 14, opacity: 0, duration: 0.5, ease: 'power2.out', clearProps: 'all' });
+    form.classList.remove('sent');
+    note.textContent = '';
+    updateScroll();
     form.elements.email.focus({ preventScroll: true });
     if (frame.getBoundingClientRect().bottom > innerHeight) frame.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   });
-  // the message box grows with the message; a very long one scrolls inside (the wheel moves the page until then)
   const msg = form.elements.message;
-  const grow = () => {
-    msg.style.height = 'auto';
-    const full = msg.scrollHeight + 4, max = Math.max(200, Math.min(340, innerHeight * 0.4));
-    msg.style.height = `${Math.min(full, max)}px`;
-    msg.classList.toggle('full', full > max);
-    msg.toggleAttribute('data-lenis-prevent', full > max);
-  };
-  msg.addEventListener('input', grow);
+  const caption = send.querySelector('span');
+  const updateScroll = () => msg.toggleAttribute('data-lenis-prevent', msg.scrollHeight > msg.clientHeight);
+  new ResizeObserver(updateScroll).observe(msg);
+  msg.addEventListener('input', updateScroll);
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Escape') form.querySelector('.ct-x').click();
+  });
+  // the little cross in the corner closes it again
+  form.querySelector('.ct-x').addEventListener('click', (e) => { if (!form.hidden) chat.click(); chat.focus(); });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (send.disabled) return;
     const { email, message, _honey } = Object.fromEntries(new FormData(form));
     if (!message.trim()) { form.elements.message.value = ''; form.reportValidity(); return; }
     if (_honey) return; // only robots fill this in
-    send.disabled = true; send.textContent = 'sending…'; note.textContent = ''; note.classList.remove('bad');
+    send.disabled = msg.readOnly = form.elements.email.readOnly = true;
+    caption.textContent = 'Sending…'; note.textContent = ''; note.classList.remove('bad');
     try {
       const r = await fetch(SEND_TO, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -86,19 +159,23 @@ export function initFooter() {
       });
       const d = await r.json();
       if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
-      form.reset(); grow();
+      form.reset();
+      updateScroll();
+      form.classList.add('sent');
+      form.querySelector('.ct-x').focus({ preventScroll: true });
       note.textContent = 'Sent! I will reply soon.';
     } catch (err) {
       console.warn('Message not sent:', err);
       note.classList.add('bad');
       note.innerHTML = `Not sent. Please email <a href="mailto:${EMAIL}">${EMAIL}</a>`;
     }
-    send.disabled = false; send.textContent = 'send';
+    send.disabled = msg.readOnly = form.elements.email.readOnly = false;
+    caption.textContent = 'Send';
   });
 
   if (reduce) return;
-  // doodles and the frame draw themselves in as the section arrives
-  const strokes = ct.querySelectorAll('.ct-dd path, .ct-dd circle, .ct-border path');
+  // doodles draw themselves in as the section arrives
+  const strokes = ct.querySelectorAll('.ct-dd path, .ct-dd circle');
   strokes.forEach((e) => e.setAttribute('pathLength', '1'));
   gsap.fromTo(strokes, { strokeDasharray: 1, strokeDashoffset: 1 }, {
     strokeDashoffset: 0, duration: 1.4, ease: 'power2.out', stagger: 0.02,

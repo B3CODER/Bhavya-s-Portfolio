@@ -20,7 +20,6 @@ export function initStack() {
 
   const stage = document.getElementById('stage');
   const row = document.getElementById('cards');
-  const bar = document.getElementById('cardsBar');
 
   // one card per category: its number, name, a short line and the painted tool pills
   row.innerHTML = STACK.map((c, i) => `<article class="card">
@@ -51,6 +50,5 @@ export function initStack() {
     scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: PHONE ? true : 0.4, invalidateOnRefresh: true },
     defaults: { ease: 'none' },
   })
-    .to(row, { x: () => -travel, duration: 1 }, 0)
-    .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+    .to(row, { x: () => -travel, duration: 1 }, 0);
 }
