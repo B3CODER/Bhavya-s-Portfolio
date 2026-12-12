@@ -68,13 +68,14 @@ function brushLine(w, h, seed, base) {
 let gradN = 0;
 
 // Draws the painted background + outline behind every `.tool > span` inside `container`.
-export function paintPills(container, cat, seedBase) {
+export function paintPills(container, cat, seedBase, sizes) {
   const ink = cat.f || '#17181d';
   const fill = cat.p || '#ffffff';
   const pigment = cat.f ? mix(fill, '#ffffff', 0.14) : mix(fill, cat.c, 0.62); // darker pigment pooling at the edges
   container.querySelectorAll('.tool > span').forEach((el, k) => {
     el.querySelector('svg.sk')?.remove();
-    const w = el.offsetWidth, h = el.offsetHeight, P = 9, sd = seedBase * 40 + k + 1, R = rng32(sd * 7);
+    const [w, h] = sizes[k];
+    const P = 9, sd = seedBase * 40 + k + 1, R = rng32(sd * 7);
     const svg = mk('svg', { class: 'sk', width: w + P * 2, height: h + P * 2 });
     svg.style.left = -P + 'px';
     svg.style.top = -P + 'px';

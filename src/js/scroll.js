@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger, reduce } from './env.js';
 export let lenis = null;
 
 export function initScroll() {
-  if (!reduce) {
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
     // sideways trackpad swipes scroll too, so they unroll the Experience handscroll
     lenis = new Lenis({ lerp: 0.09, gestureOrientation: 'both' });
     lenis.on('scroll', ScrollTrigger.update);
@@ -38,17 +38,22 @@ function initSectionLinks() {
   );
   const bar = document.querySelector('.nav-links');
   const hero = document.getElementById('top');
+  let selected = -1;
   const mark = () => {
     // on the first page the shelf books already link the sections, so the corner links wait until the hero is left behind
-    bar.classList.toggle('away', scrollY < hero.offsetHeight * 0.6);
+    const heroHeight = hero.offsetHeight;
+    const positions = targets.map(target => target ? topOf(target) : Infinity);
+    bar.classList.toggle('away', scrollY < heroHeight * 0.6);
     // what is right under the header decides its colour on phones
     const head = bar.closest('.nav');
-    const under = links.map((a) => a.hash).filter((h, i) => targets[i] && topOf(targets[i]) <= scrollY + 30).pop();
-    head.classList.toggle('bar', scrollY > hero.offsetHeight - 60);
+    const under = links.map((a) => a.hash).filter((h, i) => positions[i] <= scrollY + 30).pop();
+    head.classList.toggle('bar', scrollY > heroHeight - 60);
     head.classList.toggle('light', under === '#exp' || under === '#work' || under === '#contact');
     const probe = scrollY + innerHeight * 0.4;
     let cur = 0;
-    targets.forEach((t, i) => { if (t && topOf(t) <= probe) cur = i; });
+    positions.forEach((top, i) => { if (top <= probe) cur = i; });
+    if (selected === cur) return;
+    selected = cur;
     links.forEach((a, i) => { a.classList.toggle('on', i === cur); a.toggleAttribute('aria-current', i === cur); });
   };
   ScrollTrigger.addEventListener('refresh', mark);
@@ -58,5 +63,5 @@ function initSectionLinks() {
 
 export function scrollToY(y, opts = {}) {
   if (lenis) lenis.scrollTo(y, { duration: 1.2, ...opts });
-  else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  else window.scrollTo({ top: y, behavior: reduce || opts.immediate ? 'auto' : 'smooth' });
 }

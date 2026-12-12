@@ -50,7 +50,7 @@
 .ct-card .ct-frame.open{aspect-ratio:auto;background:none;box-shadow:none;container-type:inline-size}
 .ct-form{position:relative;width:100%;height:max(334px,100cqw);color:#392213;isolation:isolate}
 .ct-form[hidden]{display:none}
-.ct-form::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/contact/letter.png) center/100% 100%;box-shadow:0 3px 9px #46260744}
+.ct-form::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/contact/letter.jpg) center/100% 100%;box-shadow:0 3px 9px #46260744}
 .ct-form label,.ct-form input,.ct-form textarea,.ct-form [type=submit]{position:absolute}
 .ct-form label[for=ctEmail]{left:15%;top:10%;font:italic max(16px,4.6cqw)/1.25 Georgia,serif}
 .ct-form label[for=ctMsg]{left:15%;top:19%;font:400 10cqw/1.2 Allura,"Segoe Script",var(--hand)}
@@ -74,7 +74,7 @@
 .ct-form.sent .ct-envelope{display:grid;place-items:center;position:absolute;inset:22% 10% 27%;background:linear-gradient(33deg,#52614388 49%,#302710 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(-33deg,#52614388 49%,#302710 50%,transparent 51%) right/50% 100% no-repeat,#87916d url(/img/contact/paper.webp) center/cover;background-blend-mode:normal,normal,multiply;box-shadow:0 4px 10px #35200866}
 .ct-envelope b{transform:rotate(-12deg);font:7cqw/1 "IM Fell English SC",Georgia,serif;text-transform:uppercase;color:#a02210;background:#ffecca;border:4px double;padding:.15em .45em}
 @media(prefers-reduced-motion:no-preference){
- .ct-form:not(.sent)::before{animation:letterOpen .75s ease-out}
+ .ct-form:not(.sent){animation:letterOpen .36s ease-out}
  .ct-form.sent::before{animation:letterFold .65s ease-in forwards}
  .ct-envelope{animation:letterOpen .45s .4s both}
  .ct-envelope b,.ct-form.sent .ct-note{animation:letterStamp .3s .85s both}

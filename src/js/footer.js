@@ -23,6 +23,17 @@ export function initFooter() {
   const frame = document.getElementById('ctFrame');
   const cv = frame.querySelector('.ct-cv'), x = cv.getContext('2d');
 
+  // Decode the stationery before the visitor opens the form.
+  const letter = new Image();
+  letter.fetchPriority = 'low';
+  letter.src = IMG + 'letter.jpg';
+  letter.decode().catch(() => {});
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    document.fonts.load('36px Allura').catch(() => {});
+    observer.disconnect();
+  }, { rootMargin: '150% 0px' }).observe(ct);
+
   // the pictures load as the reader gets near the end of the page
   const img = (f) => { const im = new Image(); im.src = IMG + f; im.ready = im.decode().catch(() => {}); return im; };
   let pics = null;
@@ -67,22 +78,29 @@ export function initFooter() {
     t.globalCompositeOperation = 'destination-in'; t.drawImage(mask, 0, 0, CW, CH); x.drawImage(tmp, 0, 0);
   };
 
-  // the frame's own background is the finished desk picture; the canvas covers it with blank paper until the desk has played
+  // Keep the printed desk visible while the animation assets decode.
   let cur = '', raf = 0, intro = false;
-  if (!reduce) { cv.classList.add('on'); load().blank.ready.then(() => { if (!cur) x.drawImage(pics.blank, 0, 0, CW, CH); }); }
+
   const show = (k) => {
-    if (k === cur) return;
+    if (k === cur || frame.classList.contains('open')) return;
     cur = k; cancelAnimationFrame(raf);
     if (k === 'idle' && intro) { cv.classList.remove('on'); return; } // back to the finished desk underneath
     intro = true;
     const p = load()[k], blank = pics.blank;
     Promise.all([p.a.ready, p.b.ready, blank.ready]).then(() => {
-      if (cur !== k) return;
+      if (cur !== k || frame.classList.contains('open')) return;
       cv.classList.add('on');
       if (reduce) { x.drawImage(p.b, 0, 0, CW, CH); return; }
       const t0 = performance.now();
+      let lastPaint = -Infinity;
       const step = (now) => {
-        const s = (now - t0) / 2000; // 0..1: ink for the first half, colour for the second
+        if (frame.classList.contains('open')) return;
+        if (now - lastPaint < 30) {
+          raf = requestAnimationFrame(step);
+          return;
+        }
+        lastPaint = now;
+        const s = Math.max(0, (now - t0) / 1600);
         x.drawImage(blank, 0, 0, CW, CH);
         const a = clamp(s / 0.48); if (a >= 1) x.drawImage(p.a, 0, 0, CW, CH); else inked(p.a, 1 - (1 - a) ** 2);
         const b = clamp((s - 0.5) / 0.5); if (b > 0) coloured(p.b, b);
@@ -124,8 +142,13 @@ export function initFooter() {
     frame.classList.toggle('open', open);
     chat.setAttribute('aria-expanded', String(open));
     ct.querySelector('.ct-card').classList.toggle('wide', open);
-    ScrollTrigger.refresh();
-    if (!open) return;
+    ScrollTrigger.refresh(true);
+    if (!open) {
+      cv.classList.remove('on');
+      cur = 'idle';
+      return;
+    }
+    cancelAnimationFrame(raf);
     form.classList.remove('sent');
     note.textContent = '';
     updateScroll();
@@ -150,7 +173,7 @@ export function initFooter() {
     if (!message.trim()) { form.elements.message.value = ''; form.reportValidity(); return; }
     if (_honey) return; // only robots fill this in
     send.disabled = msg.readOnly = form.elements.email.readOnly = true;
-    caption.textContent = 'Sending…'; note.textContent = ''; note.classList.remove('bad');
+    caption.textContent = 'SendingÃ¢â‚¬Â¦'; note.textContent = ''; note.classList.remove('bad');
     try {
       const r = await fetch(SEND_TO, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

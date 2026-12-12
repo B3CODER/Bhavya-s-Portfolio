@@ -1,53 +1,87 @@
-/* ---------- projects: wooden boards on old paper (src/js/work/work.js) ----------
-   The section is tall and its stage is sticky; scrolling slides the row of boards sideways. Everything inside a board
-   is sized in cqw (the board's own width), and work.js picks that width so the tallest board fits the screen. */
-.pj{--pj-ink:#2a2226;position:relative;height:calc(100svh + 300vh);background:#e6d6b4 url(/img/projects/parch.webp) 0 0/440px}
-.pj-st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);
-  background:#e6d6b4 url(/img/projects/parch.webp) 0 0/440px}
-.pj h2{margin:0;text-align:center;font:700 clamp(38px,min(4.2vw,8svh),68px)/1 var(--body);letter-spacing:-.045em;color:var(--pj-ink);
-  padding:clamp(28px,5svh,56px) 0 clamp(8px,1.6svh,16px)}
-.pj-v{position:relative;min-height:0;margin-bottom:clamp(36px,8svh,76px)} /* room for the boards' shadows to fade out before the next section */
-.pj-k{--cw:330px;position:absolute;inset:0 auto 0 0;display:flex;align-items:center;gap:clamp(22px,4.6vw,74px);width:max-content;will-change:transform}
-
-/* the lamp itself: a soft warm pool in the middle, the sides a touch darker (top and bottom stay even, so the next section joins without a seam) */
-.pj-st::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
-  background:linear-gradient(90deg,rgba(34,14,2,.2),transparent 26%,transparent 74%,rgba(34,14,2,.2)),radial-gradient(ellipse 34% 60% at 50% 50%,rgba(255,226,160,.07),transparent);
-  -webkit-mask:linear-gradient(#0000,#000 clamp(110px,18svh,170px));mask:linear-gradient(#0000,#000 clamp(110px,18svh,170px))} /* fades in at the top, so the divider above joins smoothly */
-
-/* the board: real walnut, a bevelled edge and its thickness; --f (0..1) lifts it as it passes under the lamp */
-.pj article{position:relative;flex:none;width:var(--cw);min-height:var(--ch,0);display:flex;flex-direction:column;container-type:inline-size;
-  padding:calc(var(--cw)*.045) calc(var(--cw)*.045) calc(var(--cw)*.055);border-radius:calc(var(--cw)*.026);
-  background:#6a3c24 url(/img/projects/wood.webp) 0 0/calc(var(--cw)*2.4);color:#fff6e8;will-change:transform;
-  transform:translateY(calc(var(--f,0)*-16px)) scale(calc(1 + var(--f,0)*.04));
-  box-shadow:inset 0 1.5px 0 rgba(255,222,185,.38),inset 1.5px 0 0 rgba(255,222,185,.16),inset 0 -2px 0 rgba(20,6,0,.5),inset -1.5px 0 0 rgba(20,6,0,.32),
-    inset 0 0 calc(var(--cw)*.07) rgba(25,8,0,.38),
-    0 calc(var(--cw)*.014) 0 #43210f,0 calc(var(--cw)*.014 + 1.5px) 0 #2a1307,
-    0 calc(20px + var(--f,0)*14px) calc(26px + var(--f,0)*12px) -8px rgba(50,25,8,calc(.48 - var(--f,0)*.08)),0 5px 9px rgba(40,18,4,.28)}
-/* the lamp's glint sliding over the varnish (--sx is set from the board's place on screen) */
-.pj article::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;
-  background:linear-gradient(104deg,transparent 36%,rgba(255,234,205,.09) 42%,rgba(255,236,210,.24) 46%,rgba(255,234,205,.06) 51%,transparent 58%) var(--sx,120%) 0/300% 100% no-repeat}
-
-/* the drawing on paper, pinned to the board with four brass tacks */
-.pj .pic{position:relative;border-radius:calc(var(--cw)*.012);box-shadow:0 0 0 1px rgba(20,6,0,.6),0 1px 0 1.5px rgba(255,215,170,.2)}
-.pj .pic canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:inherit;background:url(/img/projects/paper.webp) 50%/cover}
-.pj .pic::after{--z:calc(var(--cw)*.062);--m:calc(var(--cw)*.006);content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 2px 5px rgba(40,15,0,.42),inset 0 0 calc(var(--cw)*.05) rgba(60,30,5,.22);
-  background:url(/img/projects/tack.webp) left var(--m) top var(--m)/var(--z) no-repeat,url(/img/projects/tack.webp) right var(--m) top var(--m)/var(--z) no-repeat,
-    url(/img/projects/tack.webp) left var(--m) bottom var(--m)/var(--z) no-repeat,url(/img/projects/tack.webp) right var(--m) bottom var(--m)/var(--z) no-repeat}
-
-.pj h3{margin:4.4cqw 2cqw 0;text-align:center;font:700 6.4cqw/1.18 var(--body);letter-spacing:0;text-wrap:balance;text-shadow:0 1px 2px rgba(30,12,0,.6)}
-.pj ul{list-style:disc;margin:3.6cqw 1.2cqw 0;padding-left:6cqw;display:grid;gap:2.4cqw;font:500 4.8cqw/1.42 var(--body);text-shadow:0 1px 2px rgba(30,12,0,.55)}
-.pj li b{font-weight:800}
-.pj .tg{display:flex;flex-wrap:wrap;gap:1.8cqw;justify-content:center;margin-top:auto;padding-top:4.4cqw}
-.pj .tg span{background:#f3e4c6;color:#3a2010;font:700 3.9cqw/1 var(--body);padding:2.4cqw 3.3cqw;border-radius:5px;box-shadow:0 1px 2px rgba(30,12,0,.5)}
-
-/* phones: the header bar sits over the top of the stage */
-@media (max-width:899px){ .pj h2{padding-top:calc(env(safe-area-inset-top,0px) + 74px);font-size:clamp(34px,9.5vw,44px)} }
-
-/* reduced motion / a phone on its side: no sticky stage, the boards just wrap */
-.pj.is-still{height:auto}
-.pj.is-still .pj-st{position:relative;height:auto;overflow:visible;padding-bottom:70px}
-.pj.is-still .pj-st::after,.pj.is-still article::after{display:none}
-.pj.is-still .pj-v{margin:0}
-.pj.is-still .pj-k{--cw:min(360px,86vw);position:static;width:auto;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:32px;padding:16px 20px 0;will-change:auto}
-.pj.is-still article{transform:none;min-height:0}
+.pj {
+  height: calc(150svh + var(--steps, 5) * 100svh);
+  color: #211e1b;
+  background: #faefda;
+}
+.pj-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(#fff7e3ba,#fff7e3ba), url(/img/projects/parch.webp) center/500px;
+}
+.pj-head, .pj-head > div {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+.pj-head {
+  margin: 0 4%;
+  justify-content: space-between;
+  padding: max(70px, 9svh) 0 1.5svh;
+  border-bottom: 1px solid #39281c66;
+  font: 500 clamp(12px,1.3vw,20px) var(--mono);
+}
+.pj-head h2 { font: 800 clamp(22px,2vw,36px) var(--body); letter-spacing: -.05em; }
+.pj-head i { height: 1em; width: 2px; background: #33231766; }
+.pj-head i.on { background: #c43417; transform: scale(2,1.25); }
+.pj-track { position: relative; display: flex; height: 80%; }
+.pj article {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: 37% 63%;
+  align-items: center;
+  padding-left: 4%;
+}
+.pj-copy { position: relative; z-index: 1; }
+.pj-copy h3 {
+  font: 800 min(6vw,10svh)/.98 var(--body);
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+}
+.pj article:first-child h3 { font-size: min(7.5vw, 12svh); }
+.pj-copy h3 span { color: #c83618; }
+.pj-copy p { margin: 1.5em 0; max-width: 33ch; font: 400 clamp(17px,min(1.8vw,3svh),32px)/1.36 var(--body); }
+.pj-copy div, .pj-scroll { font: 500 clamp(12px,1.12vw,19px)/1.6 var(--mono); }
+.pj-scroll { position: absolute; left: 4%; bottom: 3%; }
+.pj-art { mix-blend-mode: multiply; }
+.pj-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 76svh;
+  object-fit: contain;
+  filter: brightness(1.1) grayscale(var(--grey,0));
+  mask-image: radial-gradient(ellipse 69% 67%, black 57%, transparent 76%);
+}
+.pj-voice {
+  display: block;
+  width: 100%;
+  max-height: 80svh;
+  mask-image: linear-gradient(to right,transparent,black 10%),linear-gradient(to bottom,transparent,black 5%);
+  mask-composite: intersect;
+}
+.pj-voice rect { transform-box: fill-box; transform-origin: center; }
+.pj-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pj-line path { stroke: #cf3716; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.pj.is-still, .is-still .pj-stage { position: relative; height: auto; }
+.is-still .pj-track { display: block; height: auto; }
+.is-still article { padding-block: 6vh; }
+.is-still .pj-head > div, .is-still .pj-line, .is-still .pj-scroll { display: none; }
+@media (max-width: 700px), (max-aspect-ratio: 9/10) {
+  .pj article { grid-template-columns: 1fr; align-content: center; gap: 2svh; padding-inline: 6%; }
+  .pj-art { grid-row: 1; }
+  .pj-art img, .pj-voice { height: min(62vw,38svh); }
+  .pj-copy h3, .pj article:first-child h3 { font-size: min(10vw,6svh); }
+  .pj-copy p { margin: .8em 0; font-size: clamp(16px,2.2svh,23px); max-width: 44ch; }
+  .pj-head { margin-inline: 6%; }
+  .pj-head > div { gap: 2vw; }
+  .pj-scroll { left: 6%; bottom: 2%; }
+}

@@ -1,9 +1,9 @@
-// Hero: a real-looking photo of a desk at night (public/img/room.webp, 1920×1080) made live.
+// Hero: a real-looking photo of a desk at night (public/img/room.webp, 1920Ã—1080) made live.
 // Everything sits on one "stage" in the photo's own pixel coordinates, scaled to cover the hero, so the
 // overlays stay glued to the picture at any screen size:
-//   • the TV screen — a canvas mapped onto the tube with a perspective transform (the intro only)
-//   • the dial, knobs and screen — real buttons; touching them gives a burst of TV static
-//   • steam from the mug, a breathing lamp glow, dust drifting in the lamp light
+//   â€¢ the TV screen â€” a canvas mapped onto the tube with a perspective transform (the intro only)
+//   â€¢ the dial, knobs and screen â€” real buttons; touching them gives a burst of TV static
+//   â€¢ steam from the mug, a breathing lamp glow, dust drifting in the lamp light
 import { gsap, reduce } from './env.js';
 import { lenis } from './scroll.js';
 import { ScrollTrigger } from './env.js';
@@ -17,7 +17,7 @@ const PAL = ['#7ebec0', '#ecb83e', '#f2ae9c', '#d83a2e'];
 const INK = '#17181d';
 const pad = (n) => String(n).padStart(2, '0');
 
-// ---- perspective: matrix3d that maps the SW×SH canvas onto the 4 screen corners ----
+// ---- perspective: matrix3d that maps the SWÃ—SH canvas onto the 4 screen corners ----
 const adj = (m) => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
 const mm = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let s = 0; for (let k = 0; k < 3; k++) s += a[3 * i + k] * b[3 * k + j]; c.push(s); } return c; };
 const mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
@@ -277,7 +277,7 @@ export function initRoom() {
   // light ring round the top's edge. It is lit like the room around it: the warm lamp from the far left, a cool hint
   // of the TV, a red bounce from the book under it, a dark contact shadow and a soft shadow thrown to the right.
   // Only the light ring (a slow amber sweep) and its glow are drawn every frame, on top of that still render.
-  // Two canvases over photo pixels 1557..1687 × 776..840: the ring's spill on the book (screen-blended), and the speaker.
+  // Two canvases over photo pixels 1557..1687 Ã— 776..840: the ring's spill on the book (screen-blended), and the speaker.
   const SPK = { x: 1557, y: 776, w: 130, h: 64, k: 3.6 };     // photo box; k = canvas px per photo px
   const mkCanvas = (cls) => {
     const c = document.createElement('canvas'); c.className = cls; c.width = SPK.w * SPK.k; c.height = SPK.h * SPK.k;
@@ -286,7 +286,7 @@ export function initRoom() {
   };
   const sg = mkCanvas('room-spk-glow'), sp = mkCanvas('room-spk');
   const CW = sp.canvas.width, CH = sp.canvas.height, TAU = Math.PI * 2;
-  // sizes in canvas px. The camera looks down ~12°, the same as the books' top faces in the photo (depth/width ≈ .215),
+  // sizes in canvas px. The camera looks down ~12Â°, the same as the books' top faces in the photo (depth/width â‰ˆ .215),
   // and the foot sits in the middle of the red book's top face (canvas y 130..200).
   const CX = (1622 - SPK.x) * SPK.k, BASE = 166;
   const R = 112, HT = 90, FT = 14, FB = 9;            // radius, height, rounding of the top and bottom edges
@@ -498,18 +498,37 @@ export function initRoom() {
   }
   new ResizeObserver(layout).observe(host); layout();
 
-  let visible = true, lastBlink = 0, odd = false;
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (!visible && st.mode === 'about') { st.mode = 'intro'; hit.setAttribute('aria-label', 'TV screen'); draw(); } }).observe(host);
+  let lastBlink = 0, lastEffect = 0, animation = 0;
   function tick(now) {
-    requestAnimationFrame(tick);
-    if (!visible) return;
-    if (!reduce && (odd = !odd)) { fxFrame(now); drawSpeaker(now / 1000); } // steam + dust at ~30 fps is plenty
-    if (st.snow > 0 && st.power > 0) draw(); // live static
-    else if (st.power >= 1 && now - lastBlink > 530) { st.caret = !st.caret; draw(); lastBlink = now; }
+    animation = requestAnimationFrame(tick);
+    if (now - lastEffect >= 32) {
+      lastEffect = now;
+      fxFrame(now);
+      drawSpeaker(now / 1000);
+    }
+    if (st.snow > 0 && st.power > 0) draw();
+    else if (st.power >= 1 && now - lastBlink > 530) {
+      st.caret = !st.caret;
+      draw();
+      lastBlink = now;
+    }
   }
-  requestAnimationFrame(tick);
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      if (!reduce && !animation) animation = requestAnimationFrame(tick);
+      return;
+    }
+    cancelAnimationFrame(animation);
+    animation = 0;
+    if (st.mode === 'about') {
+      st.mode = 'intro';
+      hit.setAttribute('aria-label', 'TV screen');
+      draw();
+    }
+  }).observe(host);
   draw();
-  document.fonts?.ready.then(draw);
+  document.fonts.ready.then(draw);
+  document.fonts.addEventListener('loadingdone', draw);
 
   // intro, played when the loader finishes: the room light comes up, the TV powers on
   return function roomIntro() {

@@ -17,17 +17,28 @@ export function initExperience() {
   list.innerHTML = ROLES.map((r) => `<li class="xl-i" tabindex="0"><div class="xl-r">${body(r)}</div><div class="xl-r xl-over" aria-hidden="true"><i class="xl-ink"></i>${body(r)}</div></li>`).join('');
   const rows = [...list.children];
 
-  if (matchMedia('(hover:hover) and (min-width:900px)').matches) {
-    const only = (k) => rows.forEach((row, i) => row.classList.toggle('on', i === k));
+  const layouts = gsap.matchMedia();
+  layouts.add({ desktop: '(hover:hover) and (min-width:900px)', all: 'all' }, context => {
+    if (!context.conditions.desktop) {
+      rows.forEach(row => ScrollTrigger.create({
+        trigger: row, start: 'top 55%', end: 'bottom 55%', toggleClass: 'on',
+      }));
+      return () => rows.forEach(row => row.classList.remove('on'));
+    }
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const only = k => rows.forEach((row, i) => row.classList.toggle('on', i === k));
     rows.forEach((row, i) => {
-      row.addEventListener('pointerenter', () => only(i));
-      row.addEventListener('pointerleave', () => only(-1));
-      row.addEventListener('focus', () => only(i));
-      row.addEventListener('blur', () => only(-1));
+      row.addEventListener('pointerenter', () => only(i), options);
+      row.addEventListener('pointerleave', () => only(-1), options);
+      row.addEventListener('focus', () => only(i), options);
+      row.addEventListener('blur', () => only(-1), options);
     });
-  } else {
-    rows.forEach((row) => ScrollTrigger.create({ trigger: row, start: 'top 55%', end: 'bottom 55%', toggleClass: 'on' }));
-  }
+    return () => {
+      controller.abort();
+      only(-1);
+    };
+  });
   if (reduce) return;
   gsap.from([section.querySelector('.xl-h'), ...rows], { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.14, clearProps: 'transform', scrollTrigger: { trigger: section, start: 'top 60%' } });
 }

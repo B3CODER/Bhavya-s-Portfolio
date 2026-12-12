@@ -13,10 +13,9 @@ export function initStack() {
     `<div class="scat" style="--c:${c.c};${c.f ? `--f:${c.f}` : ''}"><p>${c.l}</p><h3>${c.t}</h3>
       <div class="tl">${c.items.map(([n, i]) => `<span><i data-lucide="${i}"></i>${n}</span>`).join('')}</div></div>`).join('');
 
-  const PHONE = !matchMedia('(min-width: 900px)').matches;
-  if (reduce || (PHONE && !matchMedia('(min-height: 500px)').matches)) return;
+  if (reduce) return;
   const section = document.getElementById('stack');
-  section.classList.add('is-stage');
+
 
   const stage = document.getElementById('stage');
   const row = document.getElementById('cards');
@@ -30,25 +29,45 @@ export function initStack() {
     </article>`).join('');
   renderIcons();
   const cards = [...row.children];
-  const paint = () => cards.forEach((el, i) => paintPills(el.querySelector('.tools'), STACK[i], i));
-  paint();
-  // pill widths change once the handwriting font loads: paint them again
-  document.fonts?.load('400 18px "Patrick Hand"').then(paint);
+  const layouts = gsap.matchMedia();
+  layouts.add('(min-height: 620px)', () => {
+    section.classList.add('is-stage');
+    let travel = 0;
+    const size = () => {
+      travel = Math.max(0, row.offsetWidth - stage.clientWidth);
+      section.style.height = stage.offsetHeight + travel + 'px';
+    };
+    size();
+    ScrollTrigger.addEventListener('refreshInit', size);
+    gsap.to(row, {
+      x: () => -travel, ease: 'none',
+      scrollTrigger: {
+        trigger: section, start: 'top top', end: 'bottom bottom',
+        scrub: true, invalidateOnRefresh: true,
+      },
+    });
 
-  // how far the row travels: until its end (the last card plus the row's right padding) meets the screen's right edge.
-  // The section is as tall as one screen plus that distance, so one pixel of scroll moves the row one pixel.
-  let travel = 0;
-  const size = () => {
-    travel = Math.max(0, row.offsetWidth - stage.clientWidth);
-    section.style.height = stage.offsetHeight + travel + 'px';
-  };
-  size();
-  ScrollTrigger.addEventListener('refreshInit', size);
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
-
-  gsap.timeline({
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: PHONE ? true : 0.4, invalidateOnRefresh: true },
-    defaults: { ease: 'none' },
-  })
-    .to(row, { x: () => -travel, duration: 1 }, 0);
+    // Measure the entire row before inserting painted backgrounds.
+    let signature = '';
+    const paint = () => {
+      const sizes = [...row.querySelectorAll('.tool > span')].map(el => [el.offsetWidth, el.offsetHeight]);
+      const next = sizes.join();
+      if (signature === next) return;
+      signature = next;
+      let start = 0;
+      cards.forEach((card, i) => {
+        paintPills(card.querySelector('.tools'), STACK[i], i, sizes.slice(start));
+        start += STACK[i].items.length;
+      });
+    };
+    const observer = new ResizeObserver(paint);
+    row.querySelectorAll('.tool > span').forEach(el => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      ScrollTrigger.removeEventListener('refreshInit', size);
+      section.classList.remove('is-stage');
+      section.style.height = '';
+    };
+  });
+  document.fonts.addEventListener('loadingdone', () => ScrollTrigger.refresh(true));
 }

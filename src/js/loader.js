@@ -21,7 +21,7 @@ export function initLoader(onDone) {
       return;
     }
     gsap.to(loader, {
-      yPercent: -100, duration: 1, ease: 'expo.inOut',
+      yPercent: -100, duration: 0.55, ease: 'expo.inOut',
       onComplete: () => { loader.hidden = true; ScrollTrigger.refresh(); },
     });
     onDone();
@@ -36,7 +36,7 @@ export function initLoader(onDone) {
   const svg = document.getElementById('ldSvg');
   const tiles = svg.querySelectorAll('.t');
   tiles.forEach((t) => { t.style.transformBox = 'fill-box'; });
-  gsap.timeline({ onComplete: end })
+  gsap.timeline({ onComplete: end }).timeScale(2)
     .from(tiles, { scale: 0, rotate: -90, transformOrigin: '50% 50%', duration: 0.7, stagger: 0.12, ease: 'back.out(1.6)' })
     .from(svg.querySelector('.s-path'), { strokeDasharray: 200, strokeDashoffset: 200, duration: 0.6, ease: 'power2.out' }, '-=.3')
     .from(svg.querySelector('.g-path'), { strokeDasharray: 200, strokeDashoffset: 200, duration: 0.6, ease: 'power2.out' }, '<')
@@ -49,5 +49,5 @@ export function initLoader(onDone) {
         statusEl.textContent = STATUS[Math.min(3, Math.floor(v / 26))];
       },
     }, 0)
-    .to({}, { duration: 0.25 });
+    .to({}, { duration: 0.08 });
 }
