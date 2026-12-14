@@ -41,17 +41,31 @@ export function initRoom() {
   stage.appendChild(screen);
   const g = screen.getContext('2d');
   const st = { caret: true, power: reduce ? 1 : 0, line: reduce ? 1 : 0, snow: reduce ? 0 : 1, mode: 'intro' };
-  // the "about" channel: a photo, a headline and a few short paragraphs (the last one is set in orange)
+  // the intro: name, role and two short paragraphs
+  const INTRO = {
+    role: 'AI Engineer | ML & Deep Learning Enthusiast',
+    text: [
+      'Driven by curiosity about how intelligence works.',
+      'Passionate about machine learning, deep learning and building real-world AI systems — from RAG and intelligent agents to real-time voice AI.',
+    ],
+  };
+  // the "about" channel: a photo and a few short paragraphs (the last one is set in orange)
   const ABOUT = {
     photo: '/img/me-sticker.webp',
-    title: ['I build. I break.', 'I build better.'],
     text: [
-      "I'm an AI engineer who loves hard problems and doesn't quit on them.",
-      'I spot a problem, find the idea and turn it into something useful.',
-      'I build agents that act, assistants that listen and systems that find the right answer.',
-      'I learn fast, own my work and stay until it runs in the real world.',
-      "Got something difficult? Good. Let's build it.",
+      'I\u2019m naturally curious, ambitious and drawn to problems that push me beyond what I know.',
+      'As an AI Engineer, I value technical depth, experimentation and building reliable systems. I believe in understanding fundamentals rather than relying on abstractions.',
+      'I enjoy exploring ideas, exchanging perspectives and turning possibilities into reality. I take ownership, adapt quickly and embrace unfamiliar challenges.',
+      'The challenge is what makes it interesting.',
     ],
+  };
+  // splits a paragraph into lines no wider than w (w may depend on the line's y) in the current font
+  const wrap = (p, w) => {
+    const out = []; let line = '';
+    p.split(' ').forEach((word) => {
+      if (line && g.measureText(line + ' ' + word).width > w(out.length)) { out.push(line); line = word; } else line = line ? line + ' ' + word : word;
+    });
+    return [...out, line];
   };
   const aboutImg = new Image(); aboutImg.src = ABOUT.photo; aboutImg.onload = () => { if (st.mode === 'about') draw(); };
   // black-and-white TV snow: a small noise canvas scaled up with hard pixels
@@ -81,13 +95,28 @@ export function initRoom() {
     const phone = host.clientWidth < 700; // the TV is small there: larger type
     const s = 58, x0 = 110, y0 = phone ? 90 : 120;
     PAL.forEach((c, k) => { g.fillStyle = c; g.fillRect(x0 + (k % 2) * (s + 8), y0 + Math.floor(k / 2) * (s + 8), s, s); });
-    g.fillStyle = INK; g.font = `800 ${phone ? 158 : 128}px "Unbounded"`; g.fillText('Bhavya', 100, phone ? 385 : 430); g.fillText('Shah', 100, phone ? 538 : 560);
-    g.fillStyle = '#b5761a'; g.font = `italic ${phone ? 96 : 86}px "Instrument Serif"`; g.fillText('AI Engineer', 106, phone ? 640 : 648);
-    g.fillStyle = '#3d4247'; g.font = `${phone ? '500 46px' : '500 39px'} "DM Sans"`;
-    ['I turn ML and deep learning research into', 'real products: RAG systems, AI agents', 'and voice AI that deliver.']
-      .forEach((l, i) => g.fillText(l, 108, (phone ? 720 : 724) + i * (phone ? 57 : 52)));
-    g.fillStyle = '#2f7f82'; g.font = `600 ${phone ? 42 : 30}px "JetBrains Mono"`;
-    g.fillText(`> scroll down to explore my work${st.caret ? '_' : ' '}`, 108, phone ? 905 : 896);
+    g.fillStyle = INK; g.font = `800 ${phone ? 140 : 120}px "Unbounded"`; g.fillText('Bhavya', 100, phone ? 345 : 395); g.fillText('Shah', 100, phone ? 480 : 515);
+    // the role on one line, as large as fits
+    let f = phone ? 80 : 66;
+    do { g.font = `italic ${f}px "Instrument Serif"`; f -= 2; } while (g.measureText(INTRO.role).width > 960 && f > 30);
+    g.fillStyle = '#b5761a'; g.fillText(INTRO.role, 106, phone ? 560 : 590);
+    // the two paragraphs, as large as fits above the prompt
+    const top = phone ? 640 : 670, end = phone ? 880 : 860;
+    let fs = phone ? 44 : 38, lines;
+    for (;; fs -= 1) {
+      g.font = `500 ${fs}px "DM Sans"`;
+      lines = INTRO.text.map((p) => wrap(p, () => 940));
+      const h = lines.flat().length * fs * 1.3 + (lines.length - 1) * fs * 0.45;
+      if (top + h - fs * 1.3 <= end || fs <= 24) break;
+    }
+    let y = top;
+    lines.forEach((ls, k) => {
+      g.fillStyle = k ? '#3d4247' : INK; g.font = `${k ? 500 : 600} ${fs}px "DM Sans"`;
+      ls.forEach((l) => { g.fillText(l, 108, y); y += fs * 1.3; });
+      y += fs * 0.45;
+    });
+    g.fillStyle = '#2f7f82'; g.font = `600 ${phone ? 40 : 30}px "JetBrains Mono"`;
+    g.fillText(`> scroll down to explore my work${st.caret ? '_' : ' '}`, 108, phone ? 950 : 930);
     }
     if (st.snow > 0) {
       noise();
@@ -107,27 +136,33 @@ export function initRoom() {
     g.fillStyle = '#efe6d6'; g.fillRect(0, 0, SW, SH);
     // the photo in the corner, as a round sticker
     if (aboutImg.complete && aboutImg.naturalWidth) {
-      g.save(); g.translate(905, 172); g.rotate(0.05); g.imageSmoothingQuality = 'high';
-      g.drawImage(aboutImg, -154, -162, 308, 324); g.restore();
+      g.save(); g.translate(890, 220); g.rotate(0.05); g.imageSmoothingQuality = 'high';
+      g.drawImage(aboutImg, -193, -203, 385, 405); g.restore();
     }
-    g.fillStyle = '#2a1a10'; g.font = '800 66px "Unbounded"';
-    ABOUT.title.forEach((l, i) => g.fillText(l, 78, 160 + i * 84));
-    const x = 80, w = 990, lh = 55;
-    let y = 386;
-    ABOUT.text.forEach((p, k) => {
-      const last = k === ABOUT.text.length - 1;
-      g.fillStyle = last ? '#a3530c' : '#4a3a2c'; g.font = `${last ? 700 : 500} 46px "DM Sans"`;
-      let line = '';
-      p.split(' ').forEach((word) => {
-        if (line && g.measureText(line + ' ' + word).width > w) { g.fillText(line, x, y); y += lh; line = word; } else line = line ? line + ' ' + word : word;
+    // the paragraphs: those that start beside the photo stay narrow, the rest full width; the largest size that ends above the "go back" line
+    const x = 80, top = 118;
+    let fs = 40, lay;
+    for (;; fs -= 1) {
+      const lh = fs * 1.42, gap = fs * 0.95; // airy: generous leading and a clear gap between paragraphs
+      let y = top; lay = [];
+      ABOUT.text.forEach((p, k) => {
+        const last = k === ABOUT.text.length - 1;
+        g.font = `${last ? 700 : 500} ${fs}px "DM Sans"`;
+        const y0 = y;
+        const ls = wrap(p, () => (y0 < 400 ? 590 : 960)); // a paragraph that starts beside the photo keeps one even width
+        lay.push({ ls, y, last }); y += ls.length * lh + gap;
       });
-      g.fillText(line, x, y); y += lh + 13;
+      if (y - gap - lh <= 880 || fs <= 26) { lay.lh = lh; break; }
+    }
+    lay.forEach(({ ls, y, last }) => {
+      g.fillStyle = last ? '#a3530c' : '#4a3a2c'; g.font = `${last ? 700 : 500} ${fs}px "DM Sans"`;
+      ls.forEach((l, n) => g.fillText(l, x, y + n * lay.lh));
     });
     g.fillStyle = '#8a735f'; g.font = '600 32px "JetBrains Mono"'; g.fillText(host.clientWidth < 700 ? '< tap to go back' : '< click to go back', 96, 955);
   }
   function tvShow(mode) {
     st.mode = mode;
-    hit.setAttribute('aria-label', mode === 'about' ? `${[...ABOUT.title, ...ABOUT.text].join(' ')} Go back` : 'TV screen');
+    hit.setAttribute('aria-label', mode === 'about' ? `${ABOUT.text.join(' ')} Go back` : 'TV screen');
     if (reduce) draw(); else fuzz();
   }
   // "About" in the menu scrolls up here and plays it too
