@@ -41,15 +41,24 @@
 .ct-btn{align-self:center;display:inline-block;margin-top:26px;padding:10px 26px;border:2px solid var(--red);color:var(--red);border-radius:6px 9px 7px 10px;
   font:400 20px/1 var(--hand);color:var(--orange);text-decoration:none;transform:rotate(-1deg);transition:background .3s,color .3s}
 /* let's chat!: the form inside the hand-drawn frame */
-.ct-frame.open .ct-cv{display:none}
+.ct-card{transition:width .32s ease,grid-template-columns .32s ease,gap .32s ease,padding .32s ease}
 .ct-card.wide{width:min(920px,max(760px,57vw),100%);grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:32px}
 .ct-list{display:flex;flex-direction:column}
 .ct-btn:hover,.ct-btn:focus-visible{background:var(--red);color:#fbf3e4;outline:none}
-.ct-frame{position:relative;aspect-ratio:4/3;border-radius:2px;background:#efe4cc url(/img/contact/idle_b.webp) 50%/cover;
-  box-shadow:0 0 0 1px rgba(42,26,16,.55),0 0 0 5px #f4ecda,0 0 0 6.5px rgba(42,26,16,.4),0 3px 10px 4px rgba(90,60,20,.12)}
-.ct-card .ct-frame.open{aspect-ratio:auto;background:none;box-shadow:none;container-type:inline-size}
-.ct-form{position:relative;width:100%;height:max(334px,100cqw);color:#392213;isolation:isolate}
-.ct-form[hidden]{display:none}
+.ct-frame{position:relative;min-width:0;container-type:inline-size;scroll-margin-top:72px}
+@property --ct-letter-size{syntax:"<number>";inherits:false;initial-value:0}
+.ct-frame::before{content:"";display:block;
+  height:max(calc(var(--preview-min,0px) * (1 - var(--ct-letter-size,0)) + 334px * var(--ct-letter-size,0)),
+    calc(75cqw + 25cqw * var(--ct-letter-size,0)));transition:--ct-letter-size .32s ease}
+.ct-frame.open::before{--ct-letter-size:1}
+.ct-preview{position:absolute;inset:0;border-radius:2px;background:#efe4cc url(/img/contact/idle_b.webp) 50%/cover;
+  box-shadow:0 0 0 1px rgba(42,26,16,.55),0 0 0 5px #f4ecda,0 0 0 6.5px rgba(42,26,16,.4),0 3px 10px 4px rgba(90,60,20,.12);
+  transition:opacity .24s ease}
+.ct-frame.open .ct-preview{opacity:0}
+.ct-form{position:absolute;inset:0;margin:0;color:#392213;isolation:isolate;opacity:0;visibility:hidden;
+  transform:translateY(6px);pointer-events:none;
+  transition:opacity .24s ease,transform .32s ease,visibility 0s linear .32s}
+.ct-frame.open .ct-form{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 .ct-form::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/contact/letter.jpg) center/100% 100%;box-shadow:0 3px 9px #46260744}
 .ct-form label,.ct-form input,.ct-form textarea,.ct-form [type=submit]{position:absolute}
 .ct-form label[for=ctEmail]{left:15%;top:10%;font:italic max(16px,4.6cqw)/1.25 Georgia,serif}
@@ -74,7 +83,6 @@
 .ct-form.sent .ct-envelope{display:grid;place-items:center;position:absolute;inset:22% 10% 27%;background:linear-gradient(33deg,#52614388 49%,#302710 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(-33deg,#52614388 49%,#302710 50%,transparent 51%) right/50% 100% no-repeat,#87916d url(/img/contact/paper.webp) center/cover;background-blend-mode:normal,normal,multiply;box-shadow:0 4px 10px #35200866}
 .ct-envelope b{transform:rotate(-12deg);font:7cqw/1 "IM Fell English SC",Georgia,serif;text-transform:uppercase;color:#a02210;background:#ffecca;border:4px double;padding:.15em .45em}
 @media(prefers-reduced-motion:no-preference){
- .ct-form:not(.sent){animation:letterOpen .36s ease-out}
  .ct-form.sent::before{animation:letterFold .65s ease-in forwards}
  .ct-envelope{animation:letterOpen .45s .4s both}
  .ct-envelope b,.ct-form.sent .ct-note{animation:letterStamp .3s .85s both}
@@ -83,7 +91,7 @@
 @keyframes letterFold{from{opacity:1}80%{opacity:1}to{transform:perspective(600px) rotateX(75deg) scale(.7);opacity:0}}
 @keyframes letterStamp{from{opacity:0;scale:1.6}to{opacity:1;scale:1}}
 /* each link's own picture is painted here over the idle one (src/js/footer.js) */
-.ct-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;opacity:0;transition:opacity .35s}
+.ct-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;transition:opacity .35s}
 .ct-cv.on{opacity:1}
 .ct-seal{margin-top:-26px;margin-bottom:26px;width:clamp(110px,9vw,136px);aspect-ratio:1;overflow:visible;transform:rotate(-7deg)}
 .ct-seal g{color:#b3261a;filter:url(#sealInk)}
@@ -91,7 +99,7 @@
 .ct-seal rect + rect{fill:none;stroke:#f2e9d8}
 .ct-seal text{fill:#f2e9d8;font:400 25px var(--serif);text-anchor:middle;letter-spacing:.04em}
 @media (max-width:899px){.ct{padding-block:176px 60px}.ct .ct-dd{display:block}.d-press{left:10%;top:74px;width:56px}.d-map{right:9%;top:84px;width:104px}.d-tv{left:6%;bottom:26px;width:92px}.d-bird2{right:8%;bottom:34px;width:56px}}
-@media (max-width:720px){.ct-card,.ct-card.wide{grid-template-columns:minmax(0,1fr)}.ct-card.wide{padding-inline:12px}.ct-frame{min-height:200px}}
+@media (max-width:720px){.ct-card,.ct-card.wide{grid-template-columns:minmax(0,1fr)}.ct-card.wide{padding-inline:12px}.ct-frame{--preview-min:200px}}
 @media (prefers-reduced-motion:reduce){.ct.drawn .drips path{animation:none}}
 
 

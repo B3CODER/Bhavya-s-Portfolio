@@ -114,8 +114,10 @@
       <a class="ct-btn" id="ctChat" href="#contact">let's chat!</a>
     </div>
     <div class="ct-frame" id="ctFrame">
-      <canvas class="ct-cv" width="1040" height="780" aria-hidden="true"></canvas>
-      <form class="ct-form" id="ctForm" hidden>
+      <div class="ct-preview" aria-hidden="true">
+        <canvas class="ct-cv" width="1040" height="780"></canvas>
+      </div>
+      <form class="ct-form" id="ctForm" inert>
         <button type="button" class="ct-x" aria-label="Close the chat"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5c4 3.6 8 7.4 12 11.2M15.6 4.2c-3.8 3.9-7.6 7.7-11.4 11.6"/></svg></button>
         <label for="ctEmail">From</label>
         <input id="ctEmail" placeholder="your@email.com" name="email" type="email" autocomplete="email" maxlength="200" required>

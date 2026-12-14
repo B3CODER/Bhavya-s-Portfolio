@@ -1,7 +1,7 @@
 // Last section: a "let's connect" card with a picture on the sheet, drawn like an old engraving from a modern photo.
 // It comes in as old ink, brushed on, and then turns colourful as watercolour spreads over it: first the desk (laptop,
 // phone with a chat, coffee) when the card comes on screen, then each link's own picture when its row is hovered or
-// focused (LinkedIn: a handshake; GitHub: a laptop with code; Resume: Collier's letter rack). On touch screens, with no
+// focused (LinkedIn: a handshake; GitHub: a laptop with code; Resume: a typewriter). On touch screens, with no
 // hover, the pictures take turns while the card is on screen. Doodles around the card draw in on scroll.
 import { gsap, ScrollTrigger, reduce } from './env.js';
 
@@ -12,7 +12,7 @@ const EMAIL = ['bhavya312003', 'gmail.com'].join('@');
 const SEND_TO = `https://formsubmit.co/ajax/${EMAIL}`;
 
 const IMG = '/img/contact/';
-const FILE = { idle: 'idle', linkedin: 'in', github: 'gh', resume: 'cv' }; // <file>_a.webp = the old ink, <file>_b.webp = hand-coloured
+const FILE = { idle: 'idle', linkedin: 'in', github: 'gh', resume: 'typewriter' }; // _a = ink, _b = hand-coloured
 const CW = 1040, CH = 780;
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -37,7 +37,10 @@ export function initFooter() {
   // the pictures load as the reader gets near the end of the page
   const img = (f) => { const im = new Image(); im.src = IMG + f; im.ready = im.decode().catch(() => {}); return im; };
   let pics = null;
-  const load = () => pics || (pics = { blank: img('blank.webp'), ...Object.fromEntries(Object.entries(FILE).map(([k, f]) => [k, { a: img(f + '_a.webp'), b: img(f + '_b.webp') }])) });
+  const load = () => pics || (pics = { blank: img('blank.webp'), ...Object.fromEntries(Object.entries(FILE).map(([key, stem]) => {
+    const ext = key === 'resume' ? 'jpg' : 'webp';
+    return [key, { a: img(`${stem}_a.${ext}`), b: img(`${stem}_b.${ext}`) }];
+  })) });
   new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '100% 0px' }).observe(ct);
 
   // the ink goes on with a dry brush, row by row
@@ -115,7 +118,8 @@ export function initFooter() {
     a.addEventListener('pointerenter', () => pick(a.dataset.k));
     a.addEventListener('focus', () => pick(a.dataset.k));
   });
-  ct.querySelector('.ct-card').addEventListener('pointerleave', () => pick('idle'));
+  const card = ct.querySelector('.ct-card');
+  card.addEventListener('pointerleave', () => pick('idle'));
   new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (!cur) show('idle'); } }, { threshold: 0.45 }).observe(frame);
   // touch screens: the pictures take turns while the card is on screen
   if (matchMedia('(hover: none)').matches) {
@@ -135,25 +139,48 @@ export function initFooter() {
     if (e.key === ' ') { e.preventDefault(); chat.click(); }
   });
   chat.setAttribute('aria-expanded', 'false');
+  let settleTimer;
+  const touch = matchMedia('(pointer: coarse)');
   chat.addEventListener('click', (e) => {
     e.preventDefault();
-    const open = form.hidden;
-    form.hidden = !open;
-    frame.classList.toggle('open', open);
-    chat.setAttribute('aria-expanded', String(open));
-    ct.querySelector('.ct-card').classList.toggle('wide', open);
-    ScrollTrigger.refresh(true);
-    if (!open) {
+    const open = !frame.classList.contains('open');
+    clearTimeout(settleTimer);
+
+    if (open) {
+      cancelAnimationFrame(raf);
+      form.classList.remove('sent');
+      note.textContent = '';
+      note.classList.remove('bad');
+    } else {
+      chat.focus({ preventScroll: true });
       cv.classList.remove('on');
       cur = 'idle';
-      return;
     }
-    cancelAnimationFrame(raf);
-    form.classList.remove('sent');
-    note.textContent = '';
-    updateScroll();
-    form.elements.email.focus({ preventScroll: true });
-    if (frame.getBoundingClientRect().bottom > innerHeight) frame.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+
+    form.inert = !open;
+    chat.setAttribute('aria-expanded', String(open));
+    frame.classList.toggle('open', open);
+    card.classList.toggle('wide', open);
+
+    const settle = () => {
+      ScrollTrigger.refresh(true);
+      if (!open) return;
+      updateScroll();
+      const bounds = frame.getBoundingClientRect();
+      if (bounds.bottom > innerHeight || bounds.top < 0) {
+        frame.scrollIntoView({
+          block: bounds.height > innerHeight - 72 ? 'start' : 'nearest',
+          behavior: reduce ? 'auto' : 'smooth',
+        });
+      }
+      // Touch visitors can tap the field when they are ready for the keyboard.
+      if (!touch.matches && (document.activeElement === chat || document.activeElement === document.body)) {
+        form.elements.email.focus({ preventScroll: true });
+      }
+    };
+    // Delay the scroll adjustment until the card has finished resizing.
+    if (reduce) settle();
+    else settleTimer = setTimeout(settle, 340);
   });
   const msg = form.elements.message;
   const caption = send.querySelector('span');
@@ -164,7 +191,9 @@ export function initFooter() {
     if (e.key === 'Escape') form.querySelector('.ct-x').click();
   });
   // the little cross in the corner closes it again
-  form.querySelector('.ct-x').addEventListener('click', (e) => { if (!form.hidden) chat.click(); chat.focus(); });
+  form.querySelector('.ct-x').addEventListener('click', () => {
+    if (!form.inert) chat.click();
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -173,7 +202,7 @@ export function initFooter() {
     if (!message.trim()) { form.elements.message.value = ''; form.reportValidity(); return; }
     if (_honey) return; // only robots fill this in
     send.disabled = msg.readOnly = form.elements.email.readOnly = true;
-    caption.textContent = 'SendingÃ¢â‚¬Â¦'; note.textContent = ''; note.classList.remove('bad');
+    caption.textContent = 'Sending...'; note.textContent = ''; note.classList.remove('bad');
     try {
       const r = await fetch(SEND_TO, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -185,7 +214,7 @@ export function initFooter() {
       form.reset();
       updateScroll();
       form.classList.add('sent');
-      form.querySelector('.ct-x').focus({ preventScroll: true });
+      if (!form.inert) form.querySelector('.ct-x').focus({ preventScroll: true });
       note.textContent = 'Sent! I will reply soon.';
     } catch (err) {
       console.warn('Message not sent:', err);

@@ -43,9 +43,18 @@ export function initWork() {
       ${projects.map(slide).join('')}
       <svg class="pj-line" aria-hidden="true"><path/>
         <path class="pj-pressure"/><path class="pj-pressure"/><path class="pj-pressure"/>
-        <circle r="4" fill="#cf3716" visibility="hidden"/></svg>
+        <circle r="4" fill="#cf3716" visibility="hidden"/>
+        ${[1, 3, 5].map(i => `<g class="pj-drop" data-slide="${i}" visibility="hidden" fill="#b33115">
+          <g style="transform: translate(-3px,1.8px); opacity: .9">
+            <ellipse rx="1.35" ry="1.18" opacity=".17"/>
+            <ellipse rx="1.05" ry=".92" opacity=".84"/>
+            <circle cx="1.73" cy=".68" r=".31" opacity=".74"/>
+            <circle cx="-.87" cy="1.42" r=".19" opacity=".67"/>
+          </g>
+        </g>`).join('')}
+      </svg>
     </div>
-    <div class="pj-scroll" aria-hidden="true">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Scroll</div>
+    <div class="pj-scroll" aria-hidden="true">&#8595; Scroll</div>
   </div>`;
 
   // Start decoding before the horizontal track comes on screen.
@@ -80,6 +89,10 @@ export function initWork() {
   const measure = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   const arrivals = [0];
   const departures = [0];
+  const bends = [];
+  const drops = [...section.querySelectorAll('.pj-drop')].map(element => ({
+    element, index: Number(element.dataset.slide), visible: false,
+  }));
   function traceLine() {
     if (still) return;
     const row = track.getBoundingClientRect();
@@ -116,8 +129,9 @@ export function initWork() {
       path += ` C ${x(0.15)} ${y - low} ${x(0.28)} ${y + low} ${x(0.43)} ${y}`;
       arrivals[i] = checkpoint();
       // Wind back into a loop, then sweep out towards the next project.
-      path += ` C ${x(turn)} ${y - low} ${x(turn + 0.12)} ${y - lift * 1.65} ${x(turn)} ${y - lift}
-        C ${x(turn - 0.1)} ${y - lift * 0.45} ${x(turn - 0.025)} ${y + low} ${x(0.84)} ${y}`;
+      path += ` C ${x(turn)} ${y - low} ${x(turn + 0.12)} ${y - lift * 1.65} ${x(turn)} ${y - lift}`;
+      bends[i] = checkpoint();
+      path += ` C ${x(turn - 0.1)} ${y - lift * 0.45} ${x(turn - 0.025)} ${y + low} ${x(0.84)} ${y}`;
       if (i === last) path += ` Q ${x(0.9)} ${y - low} ${x(0.94)} ${y - lift * 0.55}`;
       departures[i] = checkpoint();
       if (i < last) {
@@ -128,8 +142,30 @@ export function initWork() {
     thickness = Math.max(2.3, Math.min(5, scale * 5.5));
     pressure.forEach(stroke => stroke.setAttribute('d', path));
     line.style.strokeWidth = thickness;
+    drops.forEach(({ element, index }) => {
+      const point = measure.getPointAtLength(bends[index]);
+      const size = thickness * (index === 3 ? 0.96 : 1.18);
+      element.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${index * 13}) scale(${size})`);
+    });
     inkTime = 0;
     previous = -1;
+  }
+
+  function updateDrops() {
+    for (const drop of drops) {
+      const visible = inkLength >= bends[drop.index];
+      if (visible === drop.visible) continue;
+      drop.visible = visible;
+      drop.element.setAttribute('visibility', visible ? 'visible' : 'hidden');
+      drop.animation?.cancel();
+      if (!visible || inkLength - bends[drop.index] > thickness * 30) continue;
+      // Start at the nib, then let the stain spread even when scrolling stops.
+      drop.animation = drop.element.firstElementChild.animate([
+        { transform: 'translate(0,0) scale(.18)', opacity: 1 },
+        { transform: 'translate(-2px,1px) scale(.55)', opacity: 1, offset: 0.28 },
+        { transform: 'translate(-3px,1.8px) scale(1)', opacity: 0.9 },
+      ], { duration: 420, easing: 'cubic-bezier(.25,.65,.35,1)', fill: 'forwards' });
+    }
   }
 
   function drawInk(index, phase, travel, now) {
@@ -139,7 +175,15 @@ export function initWork() {
     const next = arrivals[index + 1] ?? leave;
     // Let the laptop move in from the right before extending its printed line.
     const crossing = index === 0 ? travel * travel : travel;
-    const target = arrive + (leave - arrive) * flourish + (next - leave) * crossing;
+    // Ease through the measured apex, with enough speed to keep the pen moving.
+    let progress = flourish;
+    if (index > 0) {
+      const pivot = (bends[index] - arrive) / (leave - arrive);
+      const span = flourish < pivot ? pivot : 1 - pivot;
+      const distance = (flourish - pivot) / span;
+      progress = pivot + span * distance * (0.58 + 0.42 * Math.abs(distance));
+    }
+    const target = arrive + (leave - arrive) * progress + (next - leave) * crossing;
     // A short, time-based follow-through keeps the nib moving after a wheel step.
     // Snap on navigation jumps or reflow so the nib stays with the current spread.
     const delta = target - inkLength;
@@ -155,7 +199,9 @@ export function initWork() {
     // A thicker downstroke trails the nib, tapering back to the dry ink width.
     const gap = departures[last] + 1;
     line.style.strokeDasharray = `${inkLength} ${gap}`;
-    const turn = Math.sin(Math.PI * flourish);
+    updateDrops();
+    const turn = index === 0 ? Math.sin(Math.PI * flourish)
+      : Math.exp(-(((inkLength - bends[index]) / ((leave - arrive) * 0.19)) ** 2));
     const weight = 0.45 + 0.65 * turn + 0.22 * Math.sin(Math.PI * crossing);
     pressure.forEach((stroke, i) => {
       const reach = Math.min(inkLength, thickness * [19, 11, 5][i]);
